@@ -25,6 +25,7 @@ ap.add_argument("--dim", type=int, default=300)
 ap.add_argument("--window", type=int, default=5)
 ap.add_argument("--min_count", type=int, default=5)
 ap.add_argument("--epochs", type=int, default=5, help="word2vec/FastText; GloVe uses --glove_epochs")
+ap.add_argument("--negative", type=int, default=5, help="word2vec/FastText negative samples")
 ap.add_argument("--glove_epochs", type=int, default=25)
 ap.add_argument("--glove_bin", type=Path, default=paths.GLOVE_BIN,
                 help="glove_ref: build/ folder of github.com/stanfordnlp/GloVe")
@@ -37,12 +38,14 @@ ap.add_argument("--amara", type=Path, help="FastText only: precompute subword ve
 a = ap.parse_args()
 
 run = f"{a.model}_{a.view}_d{a.dim}_w{a.window}_m{a.min_count}_s{a.seed}"
+if a.model in ("sgns", "fasttext") and (a.epochs, a.negative) != (5, 5):
+    run += f"_e{a.epochs}n{a.negative}"          # non-default training length (decision log)
 out = a.results / a.subset / run
 out.mkdir(parents=True, exist_ok=True)
 corpus = a.corpora / a.subset / f"{a.view}.txt"
 t0 = time.time()
 if a.model in ("sgns", "fasttext"):
-    kv = embed.train_sgns(corpus, a.dim, a.window, a.min_count, epochs=a.epochs,
+    kv = embed.train_sgns(corpus, a.dim, a.window, a.min_count, negative=a.negative, epochs=a.epochs,
                           workers=a.workers, seed=a.seed, fasttext=a.model == "fasttext")
     space = embed.Space.from_kv(kv)
     if a.model == "fasttext" and a.evalsan and a.amara:

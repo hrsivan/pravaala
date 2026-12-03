@@ -1,0 +1,21 @@
+{
+ "subset": "all_nolex_gretil+np",
+ "view": "lem",
+ "model": "sgns",
+ "dim": "300",
+ "window": "5",
+ "min_count": "5",
+ "epochs": "15",
+ "negative": "10",
+ "glove_epochs": "25",
+ "glove_bin": "ext/GloVe/build",
+ "workers": "2",
+ "seed": "1",
+ "corpora": "data/corpora",
+ "results": "results",
+ "evalsan": "None",
+ "amara": "None",
+ "run": "sgns_lem_d300_w5_m5_s1_e15n10",
+ "vocab": 65526,
+ "train_seconds": 1183.2
+}

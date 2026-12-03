@@ -1,0 +1,26 @@
+{
+ "protocol": "evalsan",
+ "subset": "all_nolex_gretil+np",
+ "run": "fasttext_seg_d100_w5_m5_s0",
+ "relatedness_test": {
+  "accuracy": 0.4029883542078664,
+  "macroF1": 0.3632674782313585,
+  "n": 4551,
+  "pairs_with_oov": 2338,
+  "both_oov_pairs": 461
+ },
+ "synonym_mcq": {
+  "accuracy": 0.6251993620414673,
+  "n": 627
+ },
+ "cat_sem": {
+  "purity_best_of_6": 0.5194805194805194,
+  "n": 154,
+  "oov": 35
+ },
+ "cat_syn": {
+  "purity_best_of_6": 0.23796296296296296,
+  "n": 1080,
+  "oov": 643
+ }
+}

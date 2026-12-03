@@ -1,0 +1,305 @@
+{
+ "run": "ppmi_svd_lem_d300_w10_m5_s0",
+ "k": 10,
+ "n_words": 5668,
+ "mean_lift": 0.3479500199187088,
+ "mean_same_at_k": 0.4231298517995766,
+ "null_mean_lift": 6.3890083347284205e-06,
+ "null_sd": 0.0013046816182354945,
+ "p_overall": 0.000999000999000999,
+ "regression": {
+  "intercept (concrete)": {
+   "coef": 0.38582376568821425,
+   "se_cluster": 0.035906068718289004,
+   "t": 10.74536365190245
+  },
+  "abstract - concrete": {
+   "coef": -0.1637312766465222,
+   "se_cluster": 0.05768254987517902,
+   "t": -2.83848888443429
+  },
+  "cosmological - concrete": {
+   "coef": 0.05302277358678751,
+   "se_cluster": 0.03637168757658539,
+   "t": 1.4578035037593748
+  },
+  "log2 frequency": {
+   "coef": 0.011508624199543653,
+   "se_cluster": 0.005914565943440379,
+   "t": 1.9458104465480568
+  }
+ },
+ "group_permutation_p_abstract_minus_concrete": 0.041,
+ "by_varga": {
+  "vanOzaDivargaH": {
+   "n": 639,
+   "mean_lift": 0.5215341931004888,
+   "same_at_k": 0.6341158059467918
+  },
+  "siMhAdivargaH": {
+   "n": 238,
+   "mean_lift": 0.4745654852729869,
+   "same_at_k": 0.5163865546218488
+  },
+  "vArivargaH": {
+   "n": 208,
+   "mean_lift": 0.4721265830516757,
+   "same_at_k": 0.5086538461538461
+  },
+  "svargavargaH": {
+   "n": 461,
+   "mean_lift": 0.4491970677748828,
+   "same_at_k": 0.5303687635574837
+  },
+  "kAlavargaH": {
+   "n": 170,
+   "mean_lift": 0.44076646010442294,
+   "same_at_k": 0.47058823529411764
+  },
+  "digvargaH": {
+   "n": 222,
+   "mean_lift": 0.43847977146018435,
+   "same_at_k": 0.4774774774774775
+  },
+  "narakavargaH": {
+   "n": 20,
+   "mean_lift": 0.4116472560437622,
+   "same_at_k": 0.415
+  },
+  "manuzyavargaH": {
+   "n": 654,
+   "mean_lift": 0.4049549702688832,
+   "same_at_k": 0.5201834862385321
+  },
+  "nAwyavargaH": {
+   "n": 208,
+   "mean_lift": 0.3899150445901372,
+   "same_at_k": 0.4264423076923077
+  },
+  "pAtAlaBogivargaH": {
+   "n": 67,
+   "mean_lift": 0.3898461635707118,
+   "same_at_k": 0.4014925373134328
+  },
+  "SElavargaH": {
+   "n": 46,
+   "mean_lift": 0.3833636384560499,
+   "same_at_k": 0.391304347826087
+  },
+  "puravargaH": {
+   "n": 97,
+   "mean_lift": 0.3531629127940928,
+   "same_at_k": 0.37010309278350517
+  },
+  "vESyavargaH": {
+   "n": 421,
+   "mean_lift": 0.3197109405748244,
+   "same_at_k": 0.3938242280285036
+  },
+  "kzatriyavargaH": {
+   "n": 523,
+   "mean_lift": 0.3015780198735357,
+   "same_at_k": 0.3936902485659656
+  },
+  "brahmavargaH": {
+   "n": 250,
+   "mean_lift": 0.2996614081524616,
+   "same_at_k": 0.3436
+  },
+  "SabdAdivargaH": {
+   "n": 153,
+   "mean_lift": 0.254223799984084,
+   "same_at_k": 0.28104575163398693
+  },
+  "DIvargaH": {
+   "n": 98,
+   "mean_lift": 0.24104662510848698,
+   "same_at_k": 0.25816326530612244
+  },
+  "BUmivargaH": {
+   "n": 85,
+   "mean_lift": 0.22164793074455832,
+   "same_at_k": 0.23647058823529413
+  },
+  "SUdravargaH": {
+   "n": 185,
+   "mean_lift": 0.1783421324977704,
+   "same_at_k": 0.21081081081081082
+  },
+  "viSezyaniGnavargaH": {
+   "n": 711,
+   "mean_lift": 0.16950931404630704,
+   "same_at_k": 0.2947960618846695
+  },
+  "vyomavargaH": {
+   "n": 10,
+   "mean_lift": 0.11841185812599261,
+   "same_at_k": 0.12
+  },
+  "saNkIrRavargaH": {
+   "n": 202,
+   "mean_lift": 0.06403644864221732,
+   "same_at_k": 0.09950495049504951
+  }
+ },
+ "mutual_nn_pairs": 785,
+ "mutual_nn_same_varga": 493,
+ "cross_varga_mutual_nn": [
+  {
+   "vargas": [
+    "kzatriyavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 17,
+   "examples": [
+    "dvezaRa / nirAkarizRu",
+    "ahita / pratikUla",
+    "Beda / Binna",
+    "vivikta / SUnya"
+   ]
+  },
+  {
+   "vargas": [
+    "manuzyavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 13,
+   "examples": [
+    "asatI / loluBa",
+    "veSyA / kAmuka",
+    "napuMsaka / upasarjana",
+    "sTavira / Ayuzmat"
+   ]
+  },
+  {
+   "vargas": [
+    "manuzyavargaH",
+    "vESyavargaH"
+   ],
+   "n": 9,
+   "examples": [
+    "avi / aja",
+    "sapiRqa / rikTa",
+    "keSin / kaMsa",
+    "agadaNkAra / satyaNkAra"
+   ]
+  },
+  {
+   "vargas": [
+    "vESyavargaH",
+    "vanOzaDivargaH"
+   ],
+   "n": 8,
+   "examples": [
+    "kzuraka / Sastraka",
+    "kumBI / sTAlI",
+    "vEdehI / sItA",
+    "cavya / pippalImUla"
+   ]
+  },
+  {
+   "vargas": [
+    "brahmavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 7,
+   "examples": [
+    "kovida / nipuRa",
+    "syAdvAdin / antarmanas",
+    "yAga / viDeya",
+    "Agantu / yApya"
+   ]
+  },
+  {
+   "vargas": [
+    "kzatriyavargaH",
+    "saNkIrRavargaH"
+   ],
+   "n": 7,
+   "examples": [
+    "vipakza / viparyaya",
+    "aBreza / pava",
+    "vAja / sAti",
+    "bAhuyudDa / viprakAra"
+   ]
+  },
+  {
+   "vargas": [
+    "vESyavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 7,
+   "examples": [
+    "yavya / kzepizWa",
+    "KaRqika / kukzimBari",
+    "Alu / KalapU",
+    "dIdivi / davizWa"
+   ]
+  },
+  {
+   "vargas": [
+    "manuzyavargaH",
+    "vanOzaDivargaH"
+   ],
+   "n": 6,
+   "examples": [
+    "utseDa / AyAma",
+    "majjan / vasA",
+    "valka / kArpAsa",
+    "tiniSa / Dava"
+   ]
+  },
+  {
+   "vargas": [
+    "saNkIrRavargaH",
+    "vESyavargaH"
+   ],
+   "n": 6,
+   "examples": [
+    "sevA / sevana",
+    "payasya / pASyA",
+    "pipAsA / klama",
+    "gosaNKya / SAzkulika"
+   ]
+  },
+  {
+   "vargas": [
+    "saNkIrRavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 6,
+   "examples": [
+    "mahASaya / saMveda",
+    "paravat / aByupapatti",
+    "vizvadryaYc / ABicAra",
+    "rePa / pratyAhAra"
+   ]
+  },
+  {
+   "vargas": [
+    "kzatriyavargaH",
+    "svargavargaH"
+   ],
+   "n": 5,
+   "examples": [
+    "leKa / prABfta",
+    "darpaka / sAMyugIna",
+    "gajAri / GARwika",
+    "svaru / svaDiti"
+   ]
+  },
+  {
+   "vargas": [
+    "svargavargaH",
+    "viSezyaniGnavargaH"
+   ],
+   "n": 5,
+   "examples": [
+    "DarmarAja / vidura",
+    "srazwf / carAcara",
+    "vizwaraSravas / vartizRu",
+    "pArizada / mahotsAha"
+   ]
+  }
+ ]
+}

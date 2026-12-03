@@ -1,0 +1,511 @@
+% Pravāla — final project presentation
+% Compiles with pdflatex, xelatex or lualatex.
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+  % IAST letters that pdflatex's T1 encoding does not know
+  \DeclareUnicodeCharacter{1E25}{\d{h}}  % ḥ
+  \DeclareUnicodeCharacter{1E45}{\.{n}}  % ṅ
+  \DeclareUnicodeCharacter{1E47}{\d{n}}  % ṇ
+  \DeclareUnicodeCharacter{1E5B}{\d{r}}  % ṛ
+  \DeclareUnicodeCharacter{1E63}{\d{s}}  % ṣ
+  \DeclareUnicodeCharacter{1E6D}{\d{t}}  % ṭ
+  \DeclareUnicodeCharacter{1E0D}{\d{d}}  % ḍ
+  \DeclareUnicodeCharacter{1E43}{\d{m}}  % ṃ
+  \DeclareUnicodeCharacter{1E37}{\d{l}}  % ḷ
+  \DeclareUnicodeCharacter{1E5D}{\={\d{r}}} % ṝ
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+
+\newcommand{\vk}[1]{\textsf{\textbf{#1}}}   % view / profile names
+\newcommand{\iast}[1]{\emph{#1}}            % Sanskrit in IAST
+\newcommand{\role}[1]{\textbf{#1.}}  % role of a data source
+
+\title[Pravāla]{Pravāla: From Varga to Vector Space}
+\subtitle{Final Project Presentation\\M26CL3.302: Computational Linguistics -- 2}
+\author[Sistla \& Sharma]{Sai Sreemayee Sistla \and Vinayak Sharma}
+\institute{IIIT Hyderabad}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\section{Motivation and questions}
+% =====================================================================
+
+\begin{frame}{Motivation}
+  \begin{itemize}[<+->]
+    \item Sanskrit word embeddings report \alert{OOV rates of up to 55\%} on their own benchmarks
+      \begin{itemize}
+        \item Heavy inflection, \iast{sandhi} at word boundaries, free compounding
+        \item Far more distinct strings than meanings
+      \end{itemize}
+    \item Does \alert{lemmatisation}, and \alert{ID-lemmatisation} that separates homographs, help?
+    \item The \alert{Amarakośa} files words into 25 \iast{varga}s on ontological principles
+      \begin{itemize}
+        \item Does a distributional space recover this traditional ontology?
+      \end{itemize}
+    \item Scholars of the Indian grammatical tradition (Bhartṛhari et al) agree with the Firthian hypothesis
+    \begin{itemize}
+      \item A word shall indeed be known by the company it keeps!
+    \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Research questions}
+  \begin{itemize}
+    \item \alert{RQ1} How does lemmatisation, and ID-based lemmatisation, affect embeddings on
+      Sanskrit benchmarks?
+    \item \alert{RQ2} Do clusters in the embedding space recover the Amarakośa vargas, and what
+      do the divergences mean?
+      \begin{itemize}
+        \item Exploring cross-varga affinities, concrete vs.\ abstract domains, etc.
+      \end{itemize}
+    \item \alert{RQ3} How much of the OOV rate is due to inflection rather than sparsity and how much
+      ambiguity does lemma-level disambiguation resolve?
+  \end{itemize}
+  \begin{block}{Models}
+    We use four static models:
+    \alert{PPMI-SVD}, \alert{word2vec} (SGNS), \alert{FastText}, \alert{GloVe}. All of these approximate the PMI matrix.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Data and benchmark}
+% =====================================================================
+
+\begin{frame}{Data}
+  \begin{itemize}
+    \item \role{Gold training data} \alert{Digital Corpus of Sanskrit} (DCS): lemmatised,
+      partly sense-annotated, 5.8M words
+      \begin{itemize}
+        \item Five \alert{views} of every word occurrence; each peels away one grammatical
+          layer, a source of variation
+        \item \vk{surf} (as written) $\to$ \vk{seg} (sandhi resolved) $\to$ \vk{lem} (lemmas)
+          $\to$ \vk{lid} (lemma IDs) $\to$ \vk{sense}
+        \item E.g.\ \iast{dīpe'gniḥ} is \vk{surf}; then \vk{seg} gives
+          \iast{dīpe agniḥ}, \vk{lem} \iast{dīpa agni}
+        \item \vk{lid} splits \iast{brahman} (n., the Absolute) from \iast{brahman} (m., priest;
+          a deity among the trinity)
+      \end{itemize}
+    \item \role{Silver training data} \alert{GRETIL}, annotated by ByT5-Sanskrit: 14.8M lemma tokens
+    \item \role{Gold labels (RQ2)} \alert{Amarakośa} (UoH digitisation): 4,056 synsets in 25
+      vargas; kept out of training
+    \item \role{Test benchmark} \alert{EvalSan} (Sandhan et al.): relatedness, synonyms,
+      semantic and syntactic categorisation, published baselines
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The training corpus: fixing a leak + normalisation}
+  \begin{itemize}
+    \item DCS contains the \alert{Amarakośa itself} and eight other synonym lexicons
+      \begin{itemize}
+        \item EvalSan's relatedness and synonym data come from the Amarakośa
+        \item We trained \emph{without} the lexicons; on dev this \alert{lowers PPMI-SVD} from $\rho$ 0.578 to 0.516:
+        \item This drop is the size of the leak
+      \end{itemize}
+    \item \alert{Normalisation} profile \vk{np}: remove inflection, keep derivation
+      \begin{itemize}
+        \item Anusvāra before a stop $\to$ homorganic nasal
+        \item Participles to nominal stems, irrespective of whether they act as adjectives or the main verb (e.g. \iast{gatāḥ} $\to$ \iast{gata} (not \iast{gam})),
+          following A.~1.2.46 \iast{kṛt-taddhita-samāsāś ca}
+      \end{itemize}
+    \item \alert{Respelling} OOV benchmark words under optional rules of the grammar
+      \begin{itemize}
+        \item Final voicing, visarga, anusvāra, stem citation, optional gemination
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Benchmark audit}
+  \begin{itemize}
+    \item \alert{Encoding}: EvalSan's relatedness and synonym files are in WX, its vectors in SLP1
+      \begin{itemize}
+        \item Nothing converts between them; only 34\% of relatedness test words are spelled
+          alike in both
+      \end{itemize}
+    \item \alert{Defects}: 25 self-pairs, 41 duplicates, 14 conflicting labels, 35 dev pairs
+      repeated in test; 112 synonym items with a repeated word or two correct answers
+    \item \alert{Protocol}: OOV words get the mean vector, fixed cosine thresholds, best of six
+      clustering configurations chosen on test
+  \end{itemize}
+  \begin{alertblock}{Cleaned benchmark}
+    4,509 relatedness test pairs, 4,478 dev pairs, 2,922 synonym items (SLP1).
+    Gold answers are sound: 99.7\% share an Amarakośa meaning with the question.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}{Evaluation protocol}
+  \begin{itemize}
+    \item OOV items are \alert{excluded}, and \alert{coverage} is reported
+    \item Models compared on their \alert{common support} where it matters
+    \item Relatedness: Spearman $\rho$, and AUC between label classes
+      \begin{itemize}
+        \item AUC$_{20}$: same-synset vs.\ unrelated; AUC$_{10}$: same-varga vs.\ unrelated
+        \item Invariant to each model's cosine scale
+        \item 3-way F1 with thresholds tuned on dev
+      \end{itemize}
+    \item Clusterings: \alert{NMI} against gold groups, compared with a permutation null
+    \item Significance: paired bootstrap for $\Delta\rho$, exact McNemar on synonyms, Holm
+      correction
+  \end{itemize}
+  \begin{block}{Every decision on dev}
+    Relatedness dev split and even-numbered synonym items; test is used once.
+  \end{block}
+\end{frame}
+
+% =====================================================================
+\section{Method}
+% =====================================================================
+
+\begin{frame}{Decision log (dev)}
+  \begin{itemize}
+    \item \alert{View}: \vk{lem} primary (\vk{seg} 0.462, \vk{lem} 0.549, \vk{lid} 0.552 $\rho$)
+    \item \alert{PPMI-SVD}: window 10, $d = 300$, context smoothing $\alpha = 0.75$, eigenvalue
+      weight $p = 0.5$
+    \item \alert{word2vec}: 15 epochs and 10 negatives (0.462 $\to$ 0.483 $\rho$)
+    \item \alert{Mean-centring} for word2vec and FastText only
+    \item \alert{No gain} from: PMI shift, adding context vectors, removing top principal
+      components, dependency contexts, absolute discounting, Kneser--Ney continuation
+      \begin{itemize}
+        \item The continuation count grows as $\#(c)^{0.82}$, close to the $\alpha = 0.75$
+          already used
+      \end{itemize}
+    \item \alert{Minimum count}: 5 (main), 2 as a high-coverage variant
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{More data: silver annotation of GRETIL}
+  \begin{itemize}
+    \item The mid-submission's main limit was \alert{coverage}, not technique
+    \item \alert{GRETIL}: 19.2M raw words; 9.95M remain after removing
+      \begin{itemize}
+        \item Lexicons, quotations of them in commentaries, texts already in DCS, repeated
+          editions
+      \end{itemize}
+    \item Segmented, lemmatised and tagged with \alert{ByT5-Sanskrit} (trained on DCS: same
+      conventions)
+      \begin{itemize}
+        \item 1.77M sentences, \alert{14.8M lemma tokens}; same normalisation code as gold
+      \end{itemize}
+    \item \alert{Silver quality}: on forms also in gold, the silver lemma agrees with gold's
+      usual lemma 97.0\% of the time (99.0\% on forms unambiguous in gold)
+    \item Final training data: 5.7M gold + 14.8M silver = \alert{20.5M lemma tokens}
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Results}
+% =====================================================================
+
+\begin{frame}{Final results}
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lrrrrrrrr}
+    \toprule
+    Model & Rel.\ cov. & $\rho$ & AUC$_{20}$ & AUC$_{10}$ & 3-way F1 & Syn.\ cov. & Syn.\ acc. & Varga NMI\\
+    \midrule
+    PPMI-SVD & 60.5\% & \textbf{0.508} & \textbf{0.856} & 0.577 & \textbf{0.522} & 31.2\% & 66.8\% & 0.231\\
+    word2vec & 59.7\% & 0.495 & 0.846 & 0.583 & 0.513 & 29.8\% & \textbf{69.6\%} & \textbf{0.237}\\
+    FastText & 59.7\% & 0.499 & 0.847 & \textbf{0.590} & 0.515 & 29.8\% & 67.6\% & 0.187\\
+    GloVe    & 60.5\% & 0.356 & 0.752 & 0.524 & 0.454 & 31.2\% & 54.0\% & 0.088\\
+    FastText + subwords & 99.7\% & 0.403 & & & & \textbf{99.7\%} & 58.4\% & \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright\small
+  \begin{itemize}
+    \item 20.5M lemma tokens, $d = 300$, mean over 3 seeds (GloVe: 1); each model on its own coverage
+    \item Chance: synonyms 25\%, AUC 0.5, varga NMI under the permutation null 0.018
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Since the mid-submission}
+  \begin{itemize}
+    \item Relatedness coverage \alert{49\% $\to$ 60\%} (69\% with minimum count 2)
+    \item Synonym coverage \alert{19\% $\to$ 30\%} (41\% with minimum count 2)
+    \item word2vec synonym accuracy \alert{61.0\% $\to$ 69.6\%}
+    \item Full-coverage synonyms with subword vectors \alert{54.0\% $\to$ 58.4\%}
+    \item PPMI-SVD is no longer best on everything
+      \begin{itemize}
+        \item Still best on $\rho$, AUC$_{20}$ and F1; word2vec now best on synonyms and vargas
+      \end{itemize}
+  \end{itemize}
+  \begin{block}{Minimum count 2}
+    More coverage at a small cost in quality: PPMI-SVD $\rho$ 0.461 on 68.9\%,
+    word2vec 0.478 on 67.9\%.
+  \end{block}
+\end{frame}
+
+\begin{frame}{Against Sandhan et al.\ (their protocol, their files)}
+  \centering\footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    & Relatedness F1 & Semantic cat. & Syntactic cat. & Synonyms\\
+    \midrule
+    Sandhan et al.\ word2vec & 30.9 & 0.41 & 0.22 & 37.3\\
+    Sandhan et al.\ FastText & 31.2 & 0.47 & 0.14 & 37.9\\
+    Sandhan et al.\ ELMo (best) & 37.2 & 0.41 & \textbf{0.86} & 42.2\\
+    \midrule
+    Ours word2vec & 35.2 & \textbf{0.60} & 0.15 & 65.8 (926 items)\\
+    Ours FastText & \textbf{39.2} & 0.59 & 0.24 & 62.4 (926 items)\\
+    Ours FastText + subwords & & & & \textbf{58.0} (3,024 / 3,034)\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright\small
+  \begin{itemize}
+    \item We exceed their best model, \alert{including contextual ELMo}, on relatedness F1,
+      semantic categorisation and synonyms (+15.8 points at full coverage)
+    \item We lose on \alert{syntactic categorisation}: lemmatisation discards inflection by design
+    \item Their training corpus contained the Amarakośa; ours does not
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What the silver data adds}
+  \centering\footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    Model & $\rho$ gold $\to$ +silver & 95\% CI of $\Delta\rho$ & Synonyms gold $\to$ +silver & $p$\\
+    \midrule
+    PPMI-SVD & 0.499 $\to$ 0.519 & $-0.004$ \dots\ $+0.042$ & 64.0 $\to$ 64.8\% & 0.76\\
+    word2vec & 0.460 $\to$ 0.509 & $+0.024$ \dots\ $+0.073$ & 61.0 $\to$ 69.2\% & $<0.001$\\
+    FastText & 0.464 $\to$ 0.508 & $+0.016$ \dots\ $+0.069$ & 61.2 $\to$ 66.2\% & 0.03\\
+    GloVe    & 0.300 $\to$ 0.424 & $+0.086$ \dots\ $+0.158$ & 51.4 $\to$ 60.7\% & $<0.001$\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright\small
+  \begin{itemize}
+    \item The \alert{predictive models gain most}; PPMI-SVD gains little on fixed items
+    \item Learning curve (PPMI-SVD, fixed items): $\rho$ 0.497 (5.7M) $\to$ 0.519 $\to$ 0.527
+      $\to$ 0.533 (20.5M)
+    \item Coverage 48.5\% $\to$ 59.7\%: more text helps \alert{mostly through coverage}
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Research questions}
+% =====================================================================
+
+\begin{frame}{RQ1: lemmatisation and lemma IDs}
+  \centering\footnotesize
+  \begin{tabular}{lrrrr}
+    \toprule
+    Model & $\Delta\rho$ \vk{lem}$-$\vk{seg} & $\Delta$ syn.\ \vk{lem}$-$\vk{seg} & $\Delta\rho$ \vk{lid}$-$\vk{lem} & $\Delta$ syn.\ \vk{lid}$-$\vk{lem}\\
+    \midrule
+    PPMI-SVD & +0.075 & +8.9 & $-0.008$ & 0.0\\
+    word2vec & +0.119 & +7.5 & $-0.021$ & $-5.5$\\
+    FastText & +0.109 & +7.2 & $-0.001$ & +1.3\\
+    GloVe    & +0.172 & +13.7 & $-0.027$ & $-4.4$\\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  \raggedright\small
+  \begin{itemize}
+    \item \alert{Lemmatisation helps every model}, consistently across seeds
+      \begin{itemize}
+        \item Significant on synonyms (Holm) for PPMI-SVD and GloVe; for word2vec and FastText
+          in some seeds (only $\sim$230 items in the three-view common support)
+      \end{itemize}
+    \item \alert{Lemma IDs never help}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{RQ1: why, and with more data}
+  \begin{itemize}
+    \item \alert{With more data the gain from lemmatisation shrinks} ($\Delta\rho$
+      \vk{lem}$-$\vk{seg}, gold $\to$ gold+silver)
+      \begin{itemize}
+        \item word2vec 0.116 $\to$ 0.060, FastText 0.101 $\to$ 0.029
+        \item PPMI-SVD 0.075 $\to$ 0.058, GloVe 0.172 $\to$ 0.129
+      \end{itemize}
+    \item Lemmatisation \alert{partly substitutes for data}; FastText's subwords already pool
+      inflected forms
+    \item \alert{Lemma IDs} do not help even on the items involving a homograph
+      \begin{itemize}
+        \item 32\% of relatedness and 57\% of synonym items
+        \item word2vec: synonyms $-3.5$ to $-5.7$ points ($p < 0.05$ in 2 of 3 seeds)
+      \end{itemize}
+    \item Splitting a lemma divides its occurrences between \alert{sparser vectors}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{RQ2: do the vargas come out?}
+  \begin{itemize}
+    \item \alert{Varga NMI 0.19--0.24} for the three good models (permutation null 0.018)
+    \item \alert{Word level} (PPMI-SVD, 5,668 single-varga words, $k = 10$ neighbours)
+      \begin{itemize}
+        \item 42\% of a word's nearest Amarakośa neighbours share its varga
+        \item Lift +0.35 over the size-matched expectation ($p = 0.001$, the smallest
+          attainable with 1,000 permutations)
+      \end{itemize}
+    \item \alert{Best}: plants (\iast{vanauṣadhi}, lift 0.52), animals, water, heaven
+    \item \alert{Worst}: adjectives (\iast{viśeṣyanighna}), śūdras, sky, miscellany
+      (\iast{saṅkīrṇa})
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{RQ2: concrete vs.\ abstract, and divergences}
+  \begin{itemize}
+    \item \alert{Abstract-varga words have lower lift} ($-0.164$), controlling for frequency
+      \begin{itemize}
+        \item Cluster-robust $t = -2.8$; permutation over whole vargas $p = 0.041$
+        \item word2vec agrees ($t = -2.6$, $p = 0.12$)
+        \item The varga-level analysis of the mid-submission had too little power
+      \end{itemize}
+    \item \alert{Divergences}: mutual nearest neighbours across varga lines
+      \begin{itemize}
+        \item Mostly an adjective of \iast{viśeṣyanighna} with a noun of a topical chapter:
+          \iast{dveṣaṇa}/\iast{nirākariṣṇu}, \iast{kovida}/\iast{nipuṇa},
+          \iast{veśyā}/\iast{kāmuka}
+        \item The space groups by \alert{meaning across parts of speech}; the lexicon by
+          \alert{part of speech}
+        \item Others reflect the lexicon's social filing (vessels and blades in the
+          \iast{vaiśya} chapter, next to plant names)
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{RQ3: what OOV and ambiguity consist of}
+  \begin{itemize}
+    \item \alert{OOV} of relatedness test words (full DCS, original files, $\tau = 5$)
+      \[
+        \underbrace{89.7}_{\text{naive}} = \underbrace{14.1}_{\text{encoding}}
+        + \underbrace{30.0}_{\text{sandhi}} + \underbrace{10.5}_{\text{inflection}}
+        - \underbrace{0.8}_{\text{ID split}} + \underbrace{36.0}_{\text{residual}}
+      \]
+      \begin{itemize}
+        \item Sandhi matters \alert{more than inflection}
+      \end{itemize}
+    \item \alert{Ambiguity} (bits per token)
+      \begin{itemize}
+        \item $H(\vk{lem} \mid \vk{seg}) = 0.10$, \quad $H(\vk{lid} \mid \vk{lem}) = 0.11$
+        \item Lemmatisation discards $H(\vk{seg} \mid \vk{lem}) = 2.40$ bits of morphology
+        \item $H(\vk{sense} \mid \vk{lid}) = 0.94$ where senses are labelled
+      \end{itemize}
+    \item Most ambiguity is \alert{polysemy within a lemma ID} (\iast{agni}: fire and the god),
+      which ID-lemmatisation cannot resolve: consistent with RQ1
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Limits and open items}
+% =====================================================================
+
+\begin{frame}{Limits}
+  \begin{itemize}
+    \item Relatedness is \alert{bounded by the benchmark}
+      \begin{itemize}
+        \item Same-varga vs.\ unrelated stays near AUC 0.58 for all models
+        \item A varga mixes syntagmatic with paradigmatic relations
+        \item 80\% of synonym distractors come from the question's own varga
+      \end{itemize}
+    \item EvalSan is derived from the Amarakośa: relatedness and varga labels are not
+      independent evidence
+    \item GloVe: one seed
+    \item Silver data has \alert{no lemma IDs}, so \vk{lid} results are gold-only
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+%  Aims not yet fulfilled: headers only, to be completed.
+% ---------------------------------------------------------------------
+
+% Proposal: "qualitatively analyse how lemmatisation improves word-sense
+% disambiguation and detecting synonymy"
+\begin{frame}{RQ3: qualitative analysis of word-sense disambiguation}
+\end{frame}
+
+% Mid-submission plan: sense-level vectors on the sense view
+\begin{frame}{RQ3: sense-level vectors (\vk{sense} view)}
+\end{frame}
+
+% Mid-submission plan / RESULTS.md §8: 2,448 proposed splits in data/compose/
+\begin{frame}{Composing unattested compounds: review of 2,448 proposed splits}
+\end{frame}
+
+% Mid-submission plan / RESULTS.md §8
+\begin{frame}{Retrofitting to a lexical resource independent of the Amarakośa}
+\end{frame}
+
+% RESULTS.md §8
+\begin{frame}{Human ceiling study}
+\end{frame}
+
+% =====================================================================
+\section{Outlook and conclusion}
+% =====================================================================
+
+\begin{frame}{Outlook: a Sanskrit hub for other Indian languages}
+  \begin{itemize}
+    \item Most Indian languages share a \alert{Sanskrit lexical stratum}: inherited in
+      Indo-Aryan, borrowed elsewhere (\iast{tatsama}, \iast{tadbhava})
+    \item Use our lemma- and sense-level space as the \alert{hub} of a star-shaped alignment
+      \begin{itemize}
+        \item Seed dictionaries of \iast{tatsama} pairs are almost free after transliteration
+        \item Orthogonal maps $W_\ell$: $L$ alignments serve all $L(L-1)$ language pairs
+      \end{itemize}
+    \item Daughter languages select \alert{different senses}: \iast{śikṣā} is ``education'' in
+      Hindi, ``punishment'' in Telugu
+  \end{itemize}
+  \begin{block}{Testable hypotheses}
+    A sense-level hub aligns better than a lemma or surface hub; large alignment residuals
+    flag semantically drifted \iast{tatsama}s (false friends).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  \begin{itemize}[<+->]
+    \item A \alert{leak-free corpus} and a \alert{cleaned benchmark}, with every decision on dev
+    \item \alert{Lemmatisation helps} every model; the gain shrinks as data grows
+    \item \alert{Lemma IDs do not help}: most ambiguity is polysemy within a lemma ID
+    \item \alert{Silver data} (20.5M lemma tokens) raises coverage and the predictive models
+    \item The space \alert{recovers the vargas} well above chance, concrete ones better than
+      abstract ones, and groups across parts of speech where the lexicon does not
+    \item We exceed Sandhan et al.'s best model, including ELMo, on three of four tasks
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{References}
+  \footnotesize
+  \begin{itemize}
+    \item Sandhan, Adideva, Komal, Behera, Goyal. Evaluating neural word embeddings for
+      Sanskrit. arXiv:2104.00270; EvalSan.
+    \item Hellwig. The Digital Corpus of Sanskrit (DCS), 2010--2021.
+    \item Nair, Kulkarni. The knowledge structure in Amarakośa. SCL, LNCS 5406, 2010.
+    \item Nehrdich, Hellwig, Keutzer. ByT5-Sanskrit, 2024.
+    \item Levy, Goldberg, Dagan. Improving distributional similarity with lessons learned
+      from word embeddings. TACL, 2015.
+    \item Schnabel, Labutov, Mimno, Joachims. Evaluation methods for unsupervised word
+      embeddings. EMNLP, 2015.
+    \item Faruqui, Tsvetkov, Rastogi, Dyer. Problems with evaluation of word embeddings
+      using word similarity tasks. RepEval, 2016.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \centering
+  \Large Thank you\\[1em]
+  \normalsize Code and data: \url{https://github.com/hrsivan/pravaala}
+\end{frame}
+
+\end{document}

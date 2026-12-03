@@ -1,0 +1,7 @@
+\beamer@sectionintoc {1}{Motivation and questions}{2}{0}{1}
+\beamer@sectionintoc {2}{Data and benchmark}{11}{0}{2}
+\beamer@sectionintoc {3}{Method}{15}{0}{3}
+\beamer@sectionintoc {4}{Results}{17}{0}{4}
+\beamer@sectionintoc {5}{Research questions}{21}{0}{5}
+\beamer@sectionintoc {6}{Limits and open items}{26}{0}{6}
+\beamer@sectionintoc {7}{Outlook and conclusion}{32}{0}{7}

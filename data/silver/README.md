@@ -14,3 +14,12 @@ and the corpus folders `data/corpora/gretil+*` / `*_gretil+*` depends on it.
 `sanskrit_tags.tsv` is the tag table of the ByT5-Sanskrit analysers
 (github.com/sebastian-nehrdich/byt5-sanskrit-analyzers; Nehrdich, Hellwig & Keutzer 2024),
 released under the Apache licence 2.0 according to the paper.
+
+## Status (December 2026)
+
+All 1,800,243 units were annotated on Kaggle (2 × T4, about 7 hours); 29,356 malformed
+outputs (1.6%) are dropped by `build_silver_corpus.py`, leaving 14.8M lemma tokens.
+Results: `results/all_nolex_gretil+np/` (`silver_quality.json`, `compare_silver@clean.json`,
+`learning_curve_silver@clean.json`), produced by `scripts/compare_silver.py` and
+`scripts/learning_curve_silver.py`. The annotations themselves (`annotated/`, ~276 MB) are
+not in git; keep `annotated.zip` (85 MB) outside the repository, e.g. as a GitHub release asset.

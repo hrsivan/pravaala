@@ -1,0 +1,42 @@
+{
+ "common_rel_n": 1188,
+ "common_mcq_n": 159,
+ "points": [
+  {
+   "silver_fraction": 0.0,
+   "tokens": 5713132,
+   "rho_common": 0.49655265697083606,
+   "auc20_common": 0.8389973761227167,
+   "mcq_common": 0.6666666666666666,
+   "rel_coverage": 0.4845863827899756,
+   "mcq_coverage": 0.17796030116358658
+  },
+  {
+   "silver_fraction": 0.25,
+   "tokens": 9412015,
+   "rho_common": 0.5188834395660191,
+   "auc20_common": 0.8516941669189626,
+   "mcq_common": 0.660377358490566,
+   "rel_coverage": 0.5329341317365269,
+   "mcq_coverage": 0.23203285420944558
+  },
+  {
+   "silver_fraction": 0.5,
+   "tokens": 13117943,
+   "rho_common": 0.5272001587475528,
+   "auc20_common": 0.8577114239580179,
+   "mcq_common": 0.6540880503144654,
+   "rel_coverage": 0.5608782435129741,
+   "mcq_coverage": 0.25633127994524296
+  },
+  {
+   "silver_fraction": 1.0,
+   "tokens": 20514147,
+   "rho_common": 0.5331434147268289,
+   "auc20_common": 0.8626185790695328,
+   "mcq_common": 0.6729559748427673,
+   "rel_coverage": 0.5968063872255489,
+   "mcq_coverage": 0.29842573579739906
+  }
+ ]
+}

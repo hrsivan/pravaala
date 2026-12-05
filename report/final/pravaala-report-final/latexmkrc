@@ -1,3 +1,0 @@
-# Use LuaLaTeX (pdf_mode 4) and run BibTeX automatically.
-$pdf_mode = 4;
-$bibtex_use = 2;

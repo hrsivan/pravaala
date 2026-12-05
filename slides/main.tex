@@ -161,8 +161,7 @@ out on ten sentences, small enough to check with pen and paper.\\[8pt]
 \textbf{Gold labels}\\[2pt]\small
 synsets: \{\skt{jala, toya, salila}\} \gl{water}, \{\skt{agni, vahni}\} \gl{fire}\\[2pt]
 vargas: \{\skt{jala, toya, salila, nadī}\}, \{\skt{agni, vahni, dīpa}\}\\[8pt]
-\normalsize The same code then runs on 20M words. The toy returns in a
-coral box on later slides.
+\normalsize The same code then runs on 20M words.
 \end{columns}
 \end{frame}
 
@@ -303,7 +302,7 @@ dev $\rho$ moved by at most 0.003
 \begin{itemize}\small
 \item We report \textbf{coverage} and score models on their \textbf{common support}.
 \item F1 thresholds tuned on dev, never on test
-\item This abides by the principles of holdout evalutation.
+\item This abides by the principles of holdout evaluation.
 \end{itemize}
 \column{0.48\textwidth}
 \textbf{Is a difference real?}
@@ -599,55 +598,6 @@ Amarakośa neighbours in its varga; lift: excess over varga size. Group: c
 concrete, a abstract.
 \end{frame}
 
-\begin{frame}{likely questions (1/2)}
-\small
-\textbf{Why static vectors, when contextual models exist?}\\
-The benchmark scores word types; RQ1–2 ask about the lexicon. We beat ELMo on
-3 of 4 tasks.\\[4pt]
-\textbf{Is the comparison with Sandhan et al.\ fair?}\\
-We used their protocol and files (alphabet converted). Our corpus is larger
-(20.5M vs.\ about 5M), but theirs contained the Amarakośa, which favours them.\\[4pt]
-\textbf{Why did lemma IDs not help?}\\
-They resolve only 0.11 bits per token, and split a word's occurrences
-between sparser vectors. Most ambiguity (0.94 bits) is within a lemma ID.\\[4pt]
-\textbf{\vk{lid} scored slightly higher than \vk{lem} on dev. Why choose \vk{lem}?}\\
-The dev gap was small ($\rho$ +0.003), the silver text has no IDs, and on
-test, with three seeds, \vk{lid} never beats \vk{lem}.
-\end{frame}
-
-\begin{frame}{likely questions (2/2)}
-\small
-\textbf{How reliable is the silver data, if gold cannot score it?}\\
-We checked conventions: 97\% agreement with gold's usual lemma where the form
-occurs in both. Remaining issue: pronoun lemmas (about 1.3\% of tokens).\\[4pt]
-\textbf{Why exclude OOV items rather than use a mean vector?}\\
-A mean vector makes any two OOV words look like synonyms. We report coverage
-instead, and compare on common support.\\[4pt]
-\textbf{Why is AUC$_{10}$ near 0.58 for every model?}\\
-A varga mixes words used instead of each other with words used together;
-context vectors capture the former.\\[4pt]
-\textbf{Why only one GloVe seed?}\\
-It is the weakest model and the costliest to train; its gaps to the others are
-far larger than the seed spread of the others.
-\end{frame}
-
-\begin{frame}{likely questions on method}
-\small
-\textbf{Why treat all four models as PMI estimators?}\\
-word2vec's optimum is shifted PMI (Levy \& Goldberg 2014), so differences
-come from window and weighting, which we can reason about and tune on dev.\\[4pt]
-\textbf{What was Kneser–Ney meant to fix?}\\
-PMI overrates rare contexts. Kneser–Ney counts a context's distinct partners,
-but these grow as $\#(c)^{0.82}$, close to the 0.75 smoothing already used;
-dev $\rho$ stayed at 0.507.\\[4pt]
-\textbf{Why respell at lookup, not in the corpus?}\\
-The rules give optional variants; applying them only to OOV benchmark words
-changes no corpus statistics. 36 words mapped; coverage 47.3\% $\to$ 48.1\%.\\[4pt]
-\textbf{Why mean-centre word2vec?}\\
-Its vectors share a common direction that inflates every cosine; removing
-the mean raised dev $\rho$ by 0.091.
-\end{frame}
-
 \begin{frame}{limitations}
 \begin{itemize}
 \item EvalSan is derived from the Amarakośa, so its labels are not
@@ -658,8 +608,6 @@ corpus
 \item EvalSan's released vectors are no longer downloadable; the encoding
 finding rests on its files, code, paper and saved notebook outputs
 \item the participle-stem rule is validated for past participles only
-\item open: a human ceiling for 3-way relatedness; review of 2,448
-machine-proposed compound splits
 \end{itemize}
 \end{frame}
 

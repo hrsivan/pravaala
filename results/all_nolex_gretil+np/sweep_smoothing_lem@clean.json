@@ -2,7 +2,7 @@
  "config": {
   "subset": "all_nolex_gretil+np",
   "view": "lem",
-  "evalsan": "data/evalsan_clean",
+  "evalsan": "/home/claude/vidruma/data/evalsan_clean",
   "tag": "clean",
   "window": 10,
   "dim": 300,

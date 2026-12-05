@@ -1,0 +1,12 @@
+\begin{tabular}{lrrcrrr}
+\toprule
+ & \multicolumn{3}{c}{Spearman $\rho$} & \multicolumn{3}{c}{Synonyms (\%)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & gold & +silv. & CI$_{95}$ of $\Delta$ & gold & +silv. & $p$\\
+\midrule
+PPMI-SVD & 0.499 & 0.519 & [$-$.004,\,.042] & 64.0 & 64.8 & 0.76\\
+word2vec & 0.460 & 0.509 & [.024,\,.073] & 61.0 & 69.2 & $<$.001\\
+FastText & 0.464 & 0.508 & [.016,\,.069] & 61.2 & 66.2 & 0.03\\
+GloVe & 0.300 & 0.424 & [.086,\,.158] & 51.4 & 60.7 & $<$.001\\
+\bottomrule
+\end{tabular}

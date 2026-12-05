@@ -1,0 +1,669 @@
+% Pravaala -- final presentation.
+% Compile with LuaLaTeX:  lualatex main && lualatex main   (or: latexmk main)
+% Tables are read from ./tables if present (Overleaf bundle), else from ../final/tables.
+\RequirePackage{iftex}
+\RequireLuaTeX
+\documentclass[10pt,aspectratio=169]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage{appendixnumberbeamer}
+\usepackage{fontspec}
+% fonts by file name (TeX Live package "noto"; "lm" for the monospace)
+\setsansfont{NotoSans}[Extension=.ttf, UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmonofont{lmmono10-regular.otf}[Scale=MatchLowercase]
+% math letters come from the sans font (beamer default); operator names too
+\AtBeginDocument{\renewcommand{\log}{\mathop{\mathsf{log}}\nolimits}%
+  \renewcommand{\rho}{\text{\itshape ρ}}%
+  \renewcommand{\Delta}{\text{Δ}}}
+\usepackage{booktabs,array}
+\usepackage{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\makeatletter\def\input@path{{tables/}{../final/tables/}}\makeatother
+\input{curve.tex}
+
+% ---------------------------------------------------------------- colours
+\definecolor{ink}{HTML}{23313F}
+\definecolor{coral}{HTML}{D4603F}   % pravāla = coral
+\definecolor{sea}{HTML}{2F7F86}
+\definecolor{paper}{HTML}{FBF7F4}
+\definecolor{mute}{HTML}{6B7680}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{bg=ink,fg=white}
+\setbeamercolor{progress bar}{fg=coral,bg=coral!18}
+\setbeamercolor{alerted text}{fg=coral}
+\setbeamercolor{example text}{fg=sea}
+\setbeamercolor{title separator}{fg=coral}
+\setbeamerfont{frametitle}{size=\large}
+
+\newcommand{\vk}[1]{\texttt{#1}}             % view names
+\newcommand{\skt}[1]{\textit{#1}}            % Sanskrit words
+\newcommand{\gl}[1]{{\color{mute}``#1''}}    % glosses
+\newcommand{\stat}[1]{{\Large\bfseries\color{coral}#1}}
+\newcommand{\sub}[1]{{\small\color{mute}#1}}
+% short explainers for technical terms, set at the foot of a slide
+\newcommand{\terms}[1]{\par\vfill{\scriptsize\color{mute}\rule[0.6ex]{2em}{0.3pt}\ #1\par}}
+\newcommand{\band}[1]{\begin{tcolorbox}[colback=ink!5,colframe=ink!5,arc=0pt,boxrule=0pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\small]#1\end{tcolorbox}}
+% the running example: a coral-ruled box that recurs on every slide that uses it
+\newtcolorbox{toy}[1][]{colback=paper,colframe=coral,boxrule=0pt,leftrule=2.5pt,
+  arc=0pt,outer arc=0pt,left=6pt,right=6pt,top=4pt,bottom=4pt,fontupper=\small\raggedright,
+  title={\footnotesize\bfseries\color{coral}Toy corpus#1},coltitle=coral,
+  colbacktitle=paper,toptitle=1pt,bottomtitle=-2pt,titlerule=0pt}
+\tikzset{st/.style={draw=ink!25,fill=ink!4,rounded corners=2pt,align=center,font=\small,inner sep=4pt},
+  hl/.style={st,fill=coral!10,draw=coral!45},
+  ar/.style={-{Stealth[length=2mm]},thick,coral}}
+
+\title{Pravāla: From Varga to Vector Space}
+\subtitle{Lemma-level distributional semantics for Sanskrit}
+\author{Sai Sreemayee Sistla \quad·\quad Vinayak Sharma}
+\date{}
+\institute{\footnotesize\texttt{github.com/hrsivan/pravaala}}
+
+\begin{document}
+
+% ======================================================================= 1
+\maketitle
+
+% ======================================================================= 2
+\begin{frame}{The problem: many strings, few meanings}
+\begin{columns}[T,onlytextwidth]
+\column{0.54\textwidth}
+\textbf{Sanskrit is morphologically rich}
+\begin{itemize}\small
+\item nouns inflect for 8 cases × 3 numbers; verbs for person, number,
+tense and mood
+\item \textbf{sandhi} fuses neighbouring words; compounding is free
+\item far more distinct strings than meanings: word vectors report
+\alert{up to 55\% out-of-vocabulary} on their benchmark
+\end{itemize}
+\medskip
+\textbf{The project}\\[1pt]
+\small An \emph{extension} of Sandhan et al.\ (2023), who trained static
+and contextual embeddings for Sanskrit, and a test of our models against
+\alert{their benchmark}.\\[3pt]
+\footnotesize\color{mute} Builds on: Levy \& Goldberg (2014), the DCS
+(Hellwig), ByT5-Sanskrit (2024).
+\column{0.42\textwidth}
+\textbf{The Amarakośa}\\[1pt]
+\small A traditional thesaurus: words in \textbf{synonym sets} (synsets),
+inside topical chapters (\textbf{vargas}).\\[5pt]
+\begin{tikzpicture}
+\node[st,text width=4.8cm] (v) {varga \skt{vāri} \gl{water}};
+\node[hl,below left=0.35cm and -2.3cm of v,text width=2.25cm,font=\footnotesize] (a) {synset\\\skt{jala, toya, salila, vāri, …}};
+\node[hl,below right=0.35cm and -2.3cm of v,text width=2.25cm,font=\footnotesize] (b) {synset\\\skt{nadī, sarit, taraṅgiṇī, …}};
+\draw[ar] (v) -- (a); \draw[ar] (v) -- (b);
+\end{tikzpicture}\\[5pt]
+\footnotesize We model it as two layers of gold labels:
+\textbf{synset} = same meaning, \textbf{varga} = same topic. The benchmark's
+relatedness and synonym data are built from it.
+\end{columns}
+\terms{Sandhi: sound changes that fuse words at their boundaries. This distorts the inflected forms further away from the lemmas.}
+\end{frame}
+
+% ======================================================================= 3
+\begin{frame}{The benchmark, and the data}
+\begin{columns}[T,onlytextwidth]
+\column{0.62\textwidth}
+\textbf{EvalSan} \sub{(Sandhan et al.\ 2023)}
+\begin{itemize}\small
+\item \textbf{relatedness}: pairs graded 2 same synset, 1 same varga, 0
+unrelated; \textbf{synonyms}: pick 1 of 4
+\item best model \alert{ELMo}: contextual, character-level, so expected to
+beat static vectors
+\item metrics: F1 at fixed thresholds, purity; we add \textbf{coverage},
+Spearman $\rho$, \textbf{NMI}
+\end{itemize}
+\smallskip
+\textbf{Fixes}
+\begin{itemize}\small
+\item \textbf{alphabet}: test files WX, vectors SLP1; \alert{34\%} of words
+spelled alike
+\item \textbf{defects}: duplicates, self-pairs, conflicting labels $\to$
+cleaned copy
+\item \textbf{leak}: the DCS contains the Amarakośa itself
+\end{itemize}
+\column{0.34\textwidth}
+\textbf{Corpora}\\[3pt]
+\begin{tikzpicture}[node distance=0.2cm]
+\node[st,text width=4.1cm,align=left,font=\footnotesize] (d) {\textbf{DCS}, gold: 5.8M words lemmatised by hand. Our training corpus, minus its lexicons};
+\node[st,text width=4.1cm,align=left,font=\footnotesize,below=of d] (g) {\textbf{GRETIL}, raw: 19.2M words, cleaned to 9.95M};
+\node[hl,text width=4.1cm,align=left,font=\footnotesize,below=of g] (s) {\textbf{silver}: annotated by ByT5-Sanskrit. \textbf{14.8M} lemma tokens, 97\% agreement with DCS conventions};
+\draw[ar] (g) -- (s);
+\end{tikzpicture}
+\end{columns}
+\terms{Coverage: share of test items scored. NMI (Normalised Mutual Information): overlap of two groupings, 0 to 1.}
+\end{frame}
+
+% ======================================================================= 4
+\begin{frame}{Working it out by hand: a toy corpus}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\begin{toy}[: ten sentences]
+\footnotesize
+\begin{tabular}{@{}r@{\hspace{5pt}}l@{\hspace{8pt}}l@{}}
+1 & \skt{jalaṃ pibati} & \gl{drinks water}\\
+2 & \skt{toyaṃ pibati} & \gl{drinks water}\\
+3 & \skt{nadyāṃ jalam} & \gl{water in the river}\\
+4 & \skt{nadyāṃ toyam} & \gl{water in the river}\\
+5 & \skt{agnirdahati} & \gl{fire burns}\\
+6 & \skt{vahnirdahati} & \gl{fire burns}\\
+7 & \skt{dīpe'gniḥ} & \gl{fire in the lamp}\\
+8 & \skt{dīpe vahniḥ} & \gl{fire in the lamp}\\
+9 & \skt{jalamagniśca} & \gl{water and fire}\\
+10 & \skt{toyaṃ vahniśca} & \gl{water and fire}
+\end{tabular}
+\end{toy}
+\column{0.46\textwidth}
+In the spirit of \textbf{``AI by hand''}, every quantity is first worked
+out on ten sentences, small enough to check with pen and paper.\\[8pt]
+\textbf{Gold labels}\\[2pt]\small
+synsets: \{\skt{jala, toya, salila}\} \gl{water}, \{\skt{agni, vahni}\} \gl{fire}\\[2pt]
+vargas: \{\skt{jala, toya, salila, nadī}\}, \{\skt{agni, vahni, dīpa}\}\\[8pt]
+\normalsize The same code then runs on 20M words. The toy returns in a
+coral box on later slides.
+\end{columns}
+\end{frame}
+
+% ======================================================================= 5
+\begin{frame}{Research questions}
+\vspace{6pt}
+\begin{tcolorbox}[colback=paper,colframe=coral,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=6pt,bottom=6pt]
+\textbf{RQ1}\quad How does lemmatisation, and \emph{ID-based} lemmatisation
+that separates homographs, affect embeddings on Sanskrit benchmarks?
+\end{tcolorbox}
+\begin{tcolorbox}[colback=paper,colframe=coral,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=6pt,bottom=6pt]
+\textbf{RQ2}\quad Do clusters in the embedding space recover the Amarakośa's
+vargas, and what do the divergences mean?
+\end{tcolorbox}
+\begin{tcolorbox}[colback=paper,colframe=coral,boxrule=0pt,leftrule=3pt,arc=0pt,left=10pt,top=6pt,bottom=6pt]
+\textbf{RQ3}\quad How much of the OOV rate is inflection rather than sparsity,
+and how much ambiguity does lemma-level disambiguation resolve?
+\end{tcolorbox}
+\terms{Lemma: the dictionary form of a word. Lemma ID: a lemma plus a number that separates homographs, words spelled alike with different meanings.}
+\end{frame}
+
+% ======================================================================= 6
+\begin{frame}{Four views of a word, measured in bits}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm and 0.45cm,
+  v/.style={st,minimum width=2.5cm,minimum height=1.2cm}]
+\node[v] (s) {\vk{surf}\\[1pt]\skt{dīpe'gniḥ}\\{\scriptsize\color{mute}as written}};
+\node[v,right=of s] (g) {\vk{seg}\\[1pt]\skt{dīpe agniḥ}\\{\scriptsize\color{mute}sandhi undone}};
+\node[v,right=of g] (l) {\vk{lem}\\[1pt]\skt{dīpa agni}\\{\scriptsize\color{mute}inflection undone}};
+\node[v,right=of l] (i) {\vk{lid}\\[1pt]\skt{dīpa agni}\textsubscript{1}\\{\scriptsize\color{mute}homographs split}};
+\draw[ar] (s) -- (g); \draw[ar] (g) -- (l); \draw[ar] (l) -- (i);
+\end{tikzpicture}
+\end{center}
+\vspace{-2pt}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\begin{toy}
+13 written types $\to$ \alert{9 lemma types}.\\
+Of 7 benchmark words, \vk{surf} finds \alert{0}; \vk{lem} finds 3, and
+\alert{6} once the benchmark's alphabet is converted.\\
+On a 10-word sample: $H(\vk{lem}\mid\vk{seg})=0.33$ bits resolved,
+$H(\vk{seg}\mid\vk{lem})=0.55$ bits of morphology discarded.
+\end{toy}
+\column{0.46\textwidth}\small
+\textbf{Information content.} Conditional entropy measures each step: the
+ambiguity it resolves and the morphology it discards. Lemma IDs split
+homographs (\skt{brahman}: \gl{the Absolute}, \gl{priest}).\\[4pt]
+\textbf{OOV by cause.} The OOV rate of written forms splits into encoding +
+sandhi + inflection + homographs + a residual.\\[4pt]
+Which view is best is decided on dev.
+\end{columns}
+\terms{$H(A\mid B)$, conditional entropy: how many bits of uncertainty about $A$ remain once $B$ is known.}
+\end{frame}
+
+% ======================================================================= 7
+\begin{frame}{Four models, one quantity: PMI}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+All four estimate \textbf{pointwise mutual information}: how much more often
+$w$ and $c$ co-occur than chance predicts,
+\[
+\mathsf{PMI}(w,c)=\log\frac{P(w,c)}{P(w)\,P(c)}.
+\]
+\begin{itemize}\small
+\item \textbf{PPMI-SVD}: count, then compress
+\item \textbf{word2vec}: predict; implicitly PMI $-\log k$
+\item \textbf{GloVe}: fit log counts
+\item \textbf{FastText}: word2vec + character $n$-grams
+\end{itemize}
+\column{0.46\textwidth}
+\begin{toy}[, by hand]
+\skt{jala} meets \skt{pā} \gl{drink} once, and the particle \skt{ca}
+\gl{and} once, but\\[2pt]
+\begin{tabular}{@{}l@{\quad}r@{}}
+PMI(\skt{jala}, \skt{pā}) & \alert{1.81} bits\\
+PMI(\skt{jala}, \skt{ca}) & 0.81 bits
+\end{tabular}\\[2pt]
+\skt{ca} occurs with everything, so it says little: no stop-word list needed.\\[4pt]
+\begin{tabular}{@{}l@{\quad}r@{\quad}r@{}}
+ & counts & PPMI\\
+cos(\skt{jala}, \skt{toya}) & 0.75 & \alert{0.92}\\
+cos(\skt{jala}, \skt{agni}) & 0.25 & 0.08
+\end{tabular}
+\end{toy}
+\end{columns}
+\terms{PPMI: PMI with negative values set to 0. SVD: a matrix factorisation that keeps the $d$ strongest dimensions. Cosine: similarity of two vectors' directions.}
+\end{frame}
+
+% ======================================================================= 8
+\begin{frame}{Method: from text to vectors}
+\begin{center}
+\begin{tikzpicture}[node distance=0.3cm]
+\node[st,text width=2.2cm,font=\footnotesize] (a) {DCS + silver\\\scriptsize no lexicons; 20.5M tokens};
+\node[st,text width=2.3cm,font=\footnotesize,right=of a] (b) {normalise\\\scriptsize nasals; participles to stems (Pāṇini 1.2.46)};
+\node[st,text width=1.7cm,font=\footnotesize,right=of b] (c) {view \vk{lem}};
+\node[st,text width=2.1cm,font=\footnotesize,right=of c] (d) {train 4 models\\\scriptsize $d=300$, 3 seeds};
+\node[hl,text width=2.5cm,font=\footnotesize,right=of d] (e) {look up, with Pāṇinian respelling\\\scriptsize \skt{kadācit}/\skt{kadācid}};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
+\end{tikzpicture}
+\end{center}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+\textbf{What made the final models}
+\begin{itemize}\small
+\item removing the leaked lexicons
+\item normalisation: coverage 42.4\% $\to$ 47.3\%
+\item word2vec: 15 epochs, 10 negatives, mean-centring
+\item silver corpus: coverage 49\% $\to$ 60\%
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Detours that did not pay off}
+\begin{itemize}\small
+\item \textbf{Kneser–Ney smoothing} of PMI: a context's distinct partners
+grow as $\#(c)^{0.82}$, close to the 0.75 smoothing PPMI already uses; dev
+$\rho$ 0.507 either way
+\item discounting, PMI shift, context vectors, ABTT, dependency contexts:
+dev $\rho$ moved by at most 0.003
+\end{itemize}
+\end{columns}
+\terms{Kneser–Ney: smoothing that counts how many different words a context follows. ABTT: removing a space's dominant directions.}
+\end{frame}
+
+% ======================================================================= 9
+\begin{frame}{Method: dev decides, test judges once}
+\begin{center}
+\begin{tikzpicture}[node distance=0.4cm]
+\node[st,text width=2.9cm] (a) {\textbf{dev}\\\scriptsize relatedness dev split; even-numbered synonym items};
+\node[st,text width=2.9cm,right=of a] (b) {\textbf{11 decisions}\\\scriptsize corpus, normalisation, view, settings, variants};
+\node[st,text width=2.4cm,right=of b] (c) {\textbf{final setting}\\\scriptsize frozen};
+\node[hl,text width=2.4cm,right=of c] (d) {\textbf{test, once}\\\scriptsize 3 seeds};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d);
+\end{tikzpicture}
+\end{center}
+\medskip
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Fair comparisons}
+\begin{itemize}\small
+\item report \textbf{coverage}; score models on their \textbf{common support}
+\item AUC is free of each model's cosine scale
+\item F1 thresholds tuned on dev, never on test
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Is a difference real?}
+\begin{itemize}\small
+\item synonyms: among questions exactly one system gets right, do they split
+more unevenly than a fair coin?
+\item relatedness: resample test pairs for a 95\% interval
+\end{itemize}
+\end{columns}
+\terms{Common support: the test items every compared model covers. Dev / test: data for choosing settings vs.\ data for the final, untouched measurement.}
+\end{frame}
+
+% ======================================================================= 10
+\begin{frame}{Results: what dev chose, and what changed since the mid-submission}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{Decisions on dev} \sub{($\rho$ / synonym accuracy, \%)}\\[3pt]
+\footnotesize
+\begin{tabular}{@{}l@{\hspace{8pt}}l@{}}
+\toprule
+leaked lexicons & with 0.578/74.9; without 0.516/68.2\\
+view & \vk{seg} 0.462/56.4; \vk{lem} 0.549/65.5\\
+word2vec epochs & 5: 0.462; 15: 0.483\\
+mean-centring & word2vec $\rho$ +0.091\\
+PMI smoothing & none 0.507; Kneser–Ney 0.507\\
+\bottomrule
+\end{tabular}\\[5pt]
+\small \vk{lid} matched \vk{lem} on dev, but the silver text has no IDs, so
+\vk{lem}.
+\column{0.41\textwidth}
+\textbf{Since the mid-submission}\\[4pt]
+\stat{49\% $\to$ 60\%}\\\sub{relatedness coverage}\\[3pt]
+\stat{19\% $\to$ 30\%}\\\sub{synonym coverage}\\[3pt]
+\stat{61.0\% $\to$ 69.6\%}\\\sub{word2vec synonym accuracy}\\[4pt]
+\small On the same items, silver data raised word2vec's $\rho$ from 0.460 to
+0.509.
+\end{columns}
+\end{frame}
+
+% ======================================================================= 11
+\begin{frame}{Results: beating the published benchmark}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+\small EvalSan's own protocol and files; best published model per task
+\sub{(Sandhan et al.\ 2023)}:\\[5pt]
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Task & best published & \textbf{ours}\\
+\midrule
+Relatedness F1 & 37.2 \sub{ELMo} & \alert{\textbf{39.2}}\\
+Semantic categ. & 0.47 \sub{FastText} & \alert{\textbf{0.60}}\\
+Synonyms (\%) & 42.1 \sub{ELMo} & \alert{\textbf{58.0}}\\
+Syntactic categ. & \textbf{0.86} \sub{ELMo} & 0.24\\
+\bottomrule
+\end{tabular}
+\column{0.43\textwidth}
+\textbf{Static vectors beat the contextual ELMo on 3 of 4 tasks.}\\[6pt]
+\small The fourth groups \emph{inflected forms} by grammatical category:
+exactly what lemmatisation removes.\\[6pt]
+On the cleaned test set, PPMI-SVD leads relatedness ($\rho$ 0.508), word2vec
+synonyms (\alert{69.6\%}).\\[6pt]
+Their training data included the Amarakośa: the leak favours them.
+\end{columns}
+\terms{F1: balance of precision and recall over the three relatedness grades. Synonym accuracy: chance is 25\%.}
+\end{frame}
+
+% ======================================================================= 12
+\begin{frame}{Results: RQ1 and RQ3}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{RQ1: lemmas help, IDs do not}\\[2pt]
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\linewidth,height=4.4cm,bar width=8pt,
+  symbolic x coords={PPMI,w2v,FastText,GloVe},xtick=data,
+  ymin=0,ymax=0.2,ytick={0,0.1,0.2},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=1},
+  ylabel={$\Delta\rho$, \vk{lem} $-$ \vk{seg}},label style={font=\scriptsize},
+  tick label style={font=\scriptsize},
+  legend style={font=\scriptsize,draw=none,fill=none,at={(0.5,-0.18)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=8pt}},
+  axis lines=left,enlarge x limits=0.18,area legend,ymajorgrids,grid style={ink!8}]
+\addplot[fill=ink,draw=none] coordinates {(PPMI,0.075) (w2v,0.119) (FastText,0.109) (GloVe,0.172)};
+\addlegendentry{gold corpus}
+\addplot[fill=coral,draw=none] coordinates {(PPMI,0.058) (w2v,0.060) (FastText,0.029) (GloVe,0.129)};
+\addlegendentry{+ silver}
+\end{axis}
+\end{tikzpicture}\\
+\small Every model gains; the gain shrinks with more data. Lemma IDs never
+help, not even on homographs (32\% of pairs).
+\column{0.48\textwidth}
+\textbf{RQ3: OOV of written forms, 89.7\%}\\[4pt]
+\begin{tikzpicture}
+\def\W{0.073}
+\foreach \x/\w/\c/\t in {0/14.1/ink!45/enc.\ 14.1, 14.1/30.0/coral/sandhi 30.0,
+  44.1/10.5/sea!70/infl.\ 10.5, 54.6/35.2/ink!15/rare as lemmas 35.2}{
+  \fill[\c] (\x*\W,0) rectangle ({(\x+\w)*\W},0.45);
+  \node[font=\tiny,align=center,anchor=north,text width={\w*\W cm}] at ({(\x+\w/2)*\W},-0.06) {\t};}
+\end{tikzpicture}\\[2pt]
+\small Sandhi costs \alert{3×} more than inflection.\\[6pt]
+\textbf{Ambiguity, bits per token}\\[2pt]
+\footnotesize
+\begin{tabular}{@{}lr@{}}
+resolved by lemmatiser & 0.10\\
+resolved by lemma IDs & 0.11\\
+senses left within a lemma ID & \alert{0.94}
+\end{tabular}\\[2pt]
+\small Most ambiguity is polysemy \emph{inside} a lemma (\skt{agni}:
+\gl{fire}, \gl{the god}).
+\end{columns}
+\end{frame}
+
+% ======================================================================= 13
+\begin{frame}{Results: RQ2, the Amarakośa's chapters}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Recovered far above chance}\\
+\small Clusters vs.\ vargas: NMI \alert{0.19–0.24} for the three strong
+models, 0.018 for random clusterings. 42\% of a word's ten nearest
+neighbours share its varga.\\[8pt]
+\normalsize\textbf{Concrete beats abstract}\\
+\small Best: plants, animals, water, heaven. Worst: adjectives, crafts, the
+miscellany. Abstract words recover their varga 0.16 worse ($p=0.041$,
+shuffling whole vargas).
+\column{0.48\textwidth}
+\textbf{Divergences reflect the lexicographer}\\
+\small 785 word pairs are each other's nearest neighbour; 63\% share a varga.
+Most others pair an adjective from the adjectives' chapter with a noun of
+like meaning (\skt{dveṣaṇa} \gl{hatred}, \skt{nirākariṣṇu} \gl{hostile}).
+\begin{toy}
+\skt{jala} and \skt{nadī} \gl{river} share a varga but no context: their
+cosine is 0. A varga is more than synonymy.
+\end{toy}
+\end{columns}
+\terms{Nearest neighbours: the words whose vectors have the highest cosine with a given word.}
+\end{frame}
+
+% ======================================================================= 14
+\begin{frame}{Discussion}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\textbf{Two kinds of similarity}\\[3pt]
+\small Nearest neighbours of \skt{agni} \gl{fire}:\\[3pt]
+\begin{tabular}{@{}l@{\hspace{6pt}}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+PPMI-SVD & \skt{jātavedas, samiddha, havya, havis} \sub{(the fire ritual)}\\[2pt]
+word2vec & \skt{vahni, anala, pāvaka, hutāśana} \sub{(synonyms)}
+\end{tabular}\\[5pt]
+A wide window and counting find words used \emph{together}; a narrow window
+and prediction find words used \emph{instead}. So PPMI-SVD leads relatedness,
+word2vec synonyms.
+\column{0.46\textwidth}
+\textbf{The corpus shapes the meanings}\\[3pt]
+\small Neighbours of \skt{dharma}:\\[3pt]
+\begin{tabular}{@{}l@{\hspace{6pt}}>{\raggedright\arraybackslash}p{3.7cm}@{}}
+gold only & \skt{svadharma, jñāna, anuśāsana, śīla}\\[2pt]
++ silver & \skt{deśanā} \gl{teaching}, \skt{deśita} \gl{taught}
+\end{tabular}\\[4pt]
+GRETIL is rich in Buddhist texts: added data is not a neutral sample.\\[6pt]
+\normalsize\textbf{What the benchmark can measure}\\[2pt]
+\small Same-varga pairs barely separate from unrelated ones
+(AUC$_{10}\approx0.58$ for every model).
+\end{columns}
+\end{frame}
+
+% ======================================================================= 15
+\begin{frame}{Outlook and conclusions}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\textbf{Conclusions}
+\begin{enumerate}\small
+\item With the benchmark, encoding and corpus put right, static lemma vectors
+beat the published results on \textbf{3 of 4} EvalSan tasks.
+\item \textbf{Lemmatisation helps} every model, most when data are scarce;
+\textbf{lemma IDs do not}, as the ambiguity they resolve is small.
+\item The space \textbf{recovers the vargas}, concrete ones best; its
+divergences mirror the lexicon's own organisation.
+\item Machine-annotated text extended coverage from 49\% to 60\%.
+\end{enumerate}
+\column{0.41\textwidth}
+\begin{tcolorbox}[colback=paper,colframe=coral!50,arc=0pt,boxrule=0.6pt,left=6pt,right=6pt,fontupper=\small\raggedright]
+\textbf{Outlook: a Sanskrit hub}\\[3pt]
+Most Indian languages share a Sanskrit-derived vocabulary
+(\skt{tatsama}, \skt{tadbhava}). A Sanskrit space could be the \emph{hub}
+for aligning their embeddings, with \skt{tatsama} pairs as a free seed
+dictionary.\\[3pt]
+Senses diverge (\skt{śikṣā}: \gl{education} in Hindi, \gl{punishment} in
+Telugu), so the hub should be \emph{sense}-level.
+\end{tcolorbox}
+\end{columns}
+\end{frame}
+
+% ======================================================================= thanks
+{\setbeamercolor{background canvas}{bg=ink}
+\begin{frame}[standout]
+Thank you\\[6pt]
+{\normalsize\mdseries Questions?}\\[14pt]
+{\footnotesize\mdseries\texttt{github.com/hrsivan/pravaala}}
+\end{frame}}
+
+% =================================================================== appendix
+\appendix
+
+\begin{frame}{Glossary (1/2)}
+\footnotesize
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}
+PMI & $\log P(w,c)/(P(w)P(c))$: how much more often two words co-occur than by chance; PPMI sets negatives to 0\\
+KL divergence & how far one distribution is from another; a word's average PMI is the KL from its contexts to the background\\
+Conditional entropy & $H(A\mid B)$: bits of uncertainty about $A$ left once $B$ is known\\
+SVD & factorises a matrix; keeping the top $d$ dimensions gives its best rank-$d$ approximation\\
+word2vec (SGNS) & skip-gram with negative sampling: learns vectors by predicting context words\\
+GloVe & fits vectors to log co-occurrence counts\\
+FastText & word2vec with character $n$-grams; gives vectors even for unseen strings\\
+ELMo & a contextual, character-level language model: one vector per occurrence\\
+Mean-centring & subtracting the average vector from all vectors\\
+ABTT & ``all-but-the-top'': removes a space's dominant directions\\
+Kneser–Ney & smoothing that counts how many different words a context follows\\
+Cosine & similarity of two vectors' directions, from $-1$ to 1\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Glossary (2/2)}
+\footnotesize
+\begin{tabular}{@{}>{\bfseries\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{10.6cm}@{}}
+OOV, coverage & a word without a vector; coverage is the share of test items a model can score\\
+Common support & the items every compared model covers\\
+Spearman $\rho$ & agreement between the model's ranking of pairs and the gold grades\\
+AUC$_{20}$, AUC$_{10}$ & chance a same-synset (2) or same-varga (1) pair scores above an unrelated (0) one\\
+F1 (3-way) & balance of precision and recall over the three grades; thresholds tuned on dev\\
+NMI & normalised mutual information between two groupings: 0 none, 1 identical\\
+Permutation null & the score after shuffling gold labels; what chance alone gives\\
+Purity & share of each cluster in its majority class; rewards many small clusters\\
+same@10, lift & share of a word's 10 nearest neighbours in its varga; excess over chance\\
+Paired test & on items one system gets right and the other wrong: is the split uneven?\\
+Sandhi, synset, varga & sound fusion at word boundaries; synonym set; Amarakośa chapter\\
+Lemma, lemma ID & dictionary form; dictionary form + number separating homographs\\
+SLP1, WX & two ASCII transliterations of Sanskrit; \texttt{t} differs between them\\
+Gold, silver & annotated by hand (DCS); annotated by a model (ByT5-Sanskrit)\\
+MaxSim & with several vectors per string: the cosine of the closest pair\\
+\end{tabular}
+\end{frame}
+
+\begin{frame}{Viva: final results in full}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{final.tex}\\[4pt]
+\raggedright\scriptsize Cleaned EvalSan test set, gold+silver, \vk{lem},
+$d=300$, mean of three seeds (sd at most 0.003 in $\rho$, 0.4 points in
+synonym accuracy). Coverage in \%. \textsuperscript{†}GloVe: one seed.
+Varga: $k$-means ($k=22$) against the vargas, permutation null 0.018.
+\end{frame}
+
+\begin{frame}{Viva: comparison with Sandhan et al.\ (2023) in full}
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}\centering\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\input{compare.tex}
+\column{0.4\textwidth}\small\raggedright
+Their protocol gives OOV words the mean vector, uses fixed cosine thresholds
+and picks the best of six clusterings on test.\\[4pt]
+Fair synonym comparison: FastText with subword vectors answers 3,024 of
+3,034 items, as their models do.\\[4pt]
+PPMI-SVD's low F1 here comes from the fixed thresholds; with dev-tuned
+ones it has the best F1 of all.
+\end{columns}
+\end{frame}
+
+\begin{frame}{Viva: what the silver data buys, on the same items}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\input{silver.tex}\\[6pt]
+\raggedright\footnotesize $d=100$, \vk{lem}, items both runs cover. Silver
+quality: 97.0\% agreement with gold's usual lemma (99.0\% on unambiguous
+forms); 96.6\% of silver lemmas exist in the DCS; 1.6\% of outputs
+malformed and dropped; pronoun lemmas differ in about 1.3\% of tokens.
+\end{frame}
+
+\begin{frame}{Viva: RQ1 in full}
+\centering\scriptsize
+\setlength{\tabcolsep}{3pt}
+\input{rq1.tex}\\[6pt]
+\raggedright\footnotesize Gold corpus, $d=100$, items all three views cover,
+mean ± sd over seeds. Homographs: 2,793 lemma strings with two or more frequent
+IDs; they occur in 32\% of relatedness and 57\% of synonym test items.
+\end{frame}
+
+\begin{frame}{Viva: the decision log}
+\centering
+\resizebox{\textwidth}{!}{\footnotesize\input{decisions.tex}}\\[3pt]
+\raggedright\scriptsize PPMI-SVD, \vk{lem}, unless stated; $\rho$ / synonym
+accuracy on the options' common support.
+\end{frame}
+
+\begin{frame}{Viva: vargas, word by word}
+\centering
+\resizebox{\textwidth}{!}{\footnotesize\setlength{\tabcolsep}{3.5pt}\input{vargas.tex}}\\[4pt]
+\raggedright\scriptsize Final PPMI-SVD. same@10: share of a word's ten nearest
+Amarakośa neighbours in its varga; lift: excess over varga size. Group: c
+concrete, a abstract.
+\end{frame}
+
+\begin{frame}{Viva: likely questions (1/2)}
+\small
+\textbf{Why static vectors, when contextual models exist?}\\
+The benchmark scores word types; RQ1–2 ask about the lexicon. We beat ELMo on
+3 of 4 tasks.\\[4pt]
+\textbf{Is the comparison with Sandhan et al.\ fair?}\\
+We used their protocol and files (alphabet converted). Our corpus is larger
+(20.5M vs.\ about 5M), but theirs contained the Amarakośa, which favours them.\\[4pt]
+\textbf{Why did lemma IDs not help?}\\
+They resolve only 0.11 bits per token, and split a word's occurrences
+between sparser vectors. Most ambiguity (0.94 bits) is within a lemma ID.\\[4pt]
+\textbf{\vk{lid} scored slightly higher than \vk{lem} on dev. Why choose \vk{lem}?}\\
+The dev gap was small ($\rho$ +0.003), the silver text has no IDs, and on
+test, with three seeds, \vk{lid} never beats \vk{lem}.
+\end{frame}
+
+\begin{frame}{Viva: likely questions (2/2)}
+\small
+\textbf{How reliable is the silver data, if gold cannot score it?}\\
+We checked conventions: 97\% agreement with gold's usual lemma where the form
+occurs in both. Remaining issue: pronoun lemmas (about 1.3\% of tokens).\\[4pt]
+\textbf{Why exclude OOV items rather than use a mean vector?}\\
+A mean vector makes any two OOV words look like synonyms. We report coverage
+instead, and compare on common support.\\[4pt]
+\textbf{Why is AUC$_{10}$ near 0.58 for every model?}\\
+A varga mixes words used instead of each other with words used together;
+context vectors capture the former.\\[4pt]
+\textbf{Why only one GloVe seed?}\\
+It is the weakest model and the costliest to train; its gaps to the others are
+far larger than the seed spread of the others.
+\end{frame}
+
+\begin{frame}{Viva: likely questions on method}
+\small
+\textbf{Why treat all four models as PMI estimators?}\\
+word2vec's optimum is shifted PMI (Levy \& Goldberg 2014), so differences
+come from window and weighting, which we can reason about and tune on dev.\\[4pt]
+\textbf{What was Kneser–Ney meant to fix?}\\
+PMI overrates rare contexts. Kneser–Ney counts a context's distinct partners,
+but these grow as $\#(c)^{0.82}$, close to the 0.75 smoothing already used;
+dev $\rho$ stayed at 0.507.\\[4pt]
+\textbf{Why respell at lookup, not in the corpus?}\\
+The rules give optional variants; applying them only to OOV benchmark words
+changes no corpus statistics. 36 words mapped; coverage 47.3\% $\to$ 48.1\%.\\[4pt]
+\textbf{Why mean-centre word2vec?}\\
+Its vectors share a common direction that inflates every cosine; removing
+the mean raised dev $\rho$ by 0.091.
+\end{frame}
+
+\begin{frame}{Viva: limitations}
+\begin{itemize}
+\item EvalSan is derived from the Amarakośa, so its labels are not
+independent evidence for RQ2
+\item silver text has no lemma IDs: RQ1 on IDs rests on the 5.7M-word gold
+corpus
+\item GloVe at $d=300$: one seed
+\item EvalSan's released vectors are no longer downloadable; the encoding
+finding rests on its files, code, paper and saved notebook outputs
+\item the participle-stem rule is validated for past participles only
+\item open: a human ceiling for 3-way relatedness; review of 2,448
+machine-proposed compound splits
+\end{itemize}
+\end{frame}
+
+\end{document}

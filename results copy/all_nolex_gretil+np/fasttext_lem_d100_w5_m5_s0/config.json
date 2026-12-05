@@ -1,0 +1,20 @@
+{
+ "subset": "all_nolex_gretil+np",
+ "view": "lem",
+ "model": "fasttext",
+ "dim": "100",
+ "window": "5",
+ "min_count": "5",
+ "epochs": "5",
+ "glove_epochs": "50",
+ "glove_bin": "ext/GloVe/build",
+ "workers": "2",
+ "seed": "0",
+ "corpora": "data/corpora",
+ "results": "results",
+ "evalsan": "data/evalsan_clean",
+ "amara": "ext/amara-quiz/database/amara_pada.csv",
+ "run": "fasttext_lem_d100_w5_m5_s0",
+ "vocab": 65526,
+ "train_seconds": 262.3
+}

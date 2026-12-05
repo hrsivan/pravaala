@@ -1,0 +1,17 @@
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{9.15cm}>{\raggedright\arraybackslash}p{2.65cm}}
+\toprule
+Decision & Dev evidence ($\rho$ / synonym acc.\ on common support) & Choice\\
+\midrule
+Lexicons in training & with 0.578/74.9; without 0.516/68.2 & remove (leak)\\
+Normalisation profile & coverage 42.4/43.6/47.3/47.5\% (none/\vk{n}/\vk{np}/\vk{npc}); $\rho$ 0.516--0.521 & \vk{np}\\
+View & \vk{seg} 0.462/56.4; \vk{lem} 0.549/65.5; \vk{lid} 0.552/67.3 & \vk{lem}\\
+PPMI-SVD settings & $w5,d100$: 0.516/63.6; best of 18: 0.507/66.9 & $w10,d300,p{=}0.5$\\
+Technique variants & PMI shift, $w{+}c$, ABTT, dep.\ contexts: baseline 0.513/65.3; best variant 0.515/66.1 & none\\
+word2vec training & 5 ep./5 neg.\ 0.462/62.8; 15 ep./10 neg.\ 0.483/66.1 & 15/10\\
+Mean-centring & $\Delta\rho$: PPMI $-$0.013, w2v +0.091, FT +0.041, GloVe $-$0.024 & w2v, FastText\\
+PMI smoothing & none 0.507/66.9; discount 0.504/64.9; KN cont.\ 0.507/68.2 & none\\
+Min.\ count, gold & coverage 47.3/55.6\% (5/2); $\rho$ on old items 0.507/0.510 & 5\\
+Min.\ count, gold+silver & coverage 57.9/66.1\%; $\rho$ on old items 0.530/0.524; syn.\ 66.2/65.2 & 5 (2 as variant)\\
+Respelling at lookup & coverage 47.3$\to$48.1\%; quality unchanged & adopt\\
+\bottomrule
+\end{tabular}

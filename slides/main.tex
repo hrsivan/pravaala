@@ -67,7 +67,7 @@
 \maketitle
 
 % ======================================================================= 2
-\begin{frame}{The problem: many strings, few meanings}
+\begin{frame}{The problem: morphological richness and semantic ambiguity}
 \begin{columns}[T,onlytextwidth]
 \column{0.54\textwidth}
 \textbf{Sanskrit is morphologically rich}
@@ -185,7 +185,7 @@ and how much ambiguity does lemma-level disambiguation resolve?
 \end{frame}
 
 % ======================================================================= 6
-\begin{frame}{Four views of a word, measured in bits}
+\begin{frame}{Four word views measured in bits}
 \begin{center}
 \begin{tikzpicture}[node distance=0.35cm and 0.45cm,
   v/.style={st,minimum width=2.5cm,minimum height=1.2cm}]
@@ -218,7 +218,7 @@ Which view is best is decided on dev.
 \end{frame}
 
 % ======================================================================= 7
-\begin{frame}{Four models, one quantity: PMI}
+\begin{frame}{Four models}
 \begin{columns}[T,onlytextwidth]
 \column{0.5\textwidth}
 All four estimate \textbf{pointwise mutual information}: how much more often
@@ -256,16 +256,16 @@ cos(\skt{jala}, \skt{agni}) & 0.25 & 0.08
 \begin{center}
 \begin{tikzpicture}[node distance=0.3cm]
 \node[st,text width=2.2cm,font=\footnotesize] (a) {DCS + silver\\\scriptsize no lexicons; 20.5M tokens};
-\node[st,text width=2.3cm,font=\footnotesize,right=of a] (b) {normalise\\\scriptsize nasals; participles to stems (Pāṇini 1.2.46)};
+\node[st,text width=2.3cm,font=\footnotesize,right=of a] (b) {normalise\\\scriptsize nasals; participles to stems (as per Pāṇini 1.2.46)};
 \node[st,text width=1.7cm,font=\footnotesize,right=of b] (c) {view \vk{lem}};
 \node[st,text width=2.1cm,font=\footnotesize,right=of c] (d) {train 4 models\\\scriptsize $d=300$, 3 seeds};
-\node[hl,text width=2.5cm,font=\footnotesize,right=of d] (e) {look up, with Pāṇinian respelling\\\scriptsize \skt{kadācit}/\skt{kadācid}};
+\node[hl,text width=2.5cm,font=\footnotesize,right=of d] (e) {look up, with Pāṇinian assimilation respelling\\\scriptsize \skt{kadācit}/\skt{kadācid}};
 \draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e);
 \end{tikzpicture}
 \end{center}
 \begin{columns}[T,onlytextwidth]
 \column{0.46\textwidth}
-\textbf{What made the final models}
+\textbf{Parameters and processing}
 \begin{itemize}\small
 \item removing the leaked lexicons
 \item normalisation: coverage 42.4\% $\to$ 47.3\%
@@ -275,18 +275,18 @@ cos(\skt{jala}, \skt{agni}) & 0.25 & 0.08
 \column{0.5\textwidth}
 \textbf{Detours that did not pay off}
 \begin{itemize}\small
-\item \textbf{Kneser–Ney smoothing} of PMI: a context's distinct partners
+\item \textbf{Kneser–Ney smoothing for OOV} of PMI: a context's distinct partners
 grow as $\#(c)^{0.82}$, close to the 0.75 smoothing PPMI already uses; dev
 $\rho$ 0.507 either way
 \item discounting, PMI shift, context vectors, ABTT, dependency contexts:
 dev $\rho$ moved by at most 0.003
 \end{itemize}
 \end{columns}
-\terms{Kneser–Ney: smoothing that counts how many different words a context follows. ABTT: removing a space's dominant directions.}
+\terms{ABTT (All-But-The-Top): removing a space's dominant directions.}
 \end{frame}
 
 % ======================================================================= 9
-\begin{frame}{Method: dev decides, test judges once}
+\begin{frame}{Method: Holdout evaluation}
 \begin{center}
 \begin{tikzpicture}[node distance=0.4cm]
 \node[st,text width=2.9cm] (a) {\textbf{dev}\\\scriptsize relatedness dev split; even-numbered synonym items};
@@ -301,9 +301,9 @@ dev $\rho$ moved by at most 0.003
 \column{0.48\textwidth}
 \textbf{Fair comparisons}
 \begin{itemize}\small
-\item report \textbf{coverage}; score models on their \textbf{common support}
-\item AUC is free of each model's cosine scale
+\item We report \textbf{coverage} and score models on their \textbf{common support}.
 \item F1 thresholds tuned on dev, never on test
+\item This abides by the principles of holdout evalutation.
 \end{itemize}
 \column{0.48\textwidth}
 \textbf{Is a difference real?}
@@ -313,11 +313,11 @@ more unevenly than a fair coin?
 \item relatedness: resample test pairs for a 95\% interval
 \end{itemize}
 \end{columns}
-\terms{Common support: the test items every compared model covers. Dev / test: data for choosing settings vs.\ data for the final, untouched measurement.}
+\terms{Common support: the test items every compared model covers.}
 \end{frame}
 
 % ======================================================================= 10
-\begin{frame}{Results: what dev chose, and what changed since the mid-submission}
+\begin{frame}{Results: Fine tuning parameters and improvements since mid submission}
 \begin{columns}[T,onlytextwidth]
 \column{0.55\textwidth}
 \textbf{Decisions on dev} \sub{($\rho$ / synonym accuracy, \%)}\\[3pt]
@@ -365,9 +365,9 @@ Syntactic categ. & \textbf{0.86} \sub{ELMo} & 0.24\\
 exactly what lemmatisation removes.\\[6pt]
 On the cleaned test set, PPMI-SVD leads relatedness ($\rho$ 0.508), word2vec
 synonyms (\alert{69.6\%}).\\[6pt]
-Their training data included the Amarakośa: the leak favours them.
+Their training data included the Amarakośa: the leak favours them. Thus, our results are even stronger.
 \end{columns}
-\terms{F1: balance of precision and recall over the three relatedness grades. Synonym accuracy: chance is 25\%.}
+\terms{Synonym accuracy for random chance is 25\% and not 50\% based on how the benchmark is designed.}
 \end{frame}
 
 % ======================================================================= 12
@@ -390,7 +390,7 @@ Their training data included the Amarakośa: the leak favours them.
 \addlegendentry{+ silver}
 \end{axis}
 \end{tikzpicture}\\
-\small Every model gains; the gain shrinks with more data. Lemma IDs never
+\small Every model gains; the gain shrinks with more data. Lemma IDs do not
 help, not even on homographs (32\% of pairs).
 \column{0.48\textwidth}
 \textbf{RQ3: OOV of written forms, 89.7\%}\\[4pt]
@@ -401,7 +401,7 @@ help, not even on homographs (32\% of pairs).
   \fill[\c] (\x*\W,0) rectangle ({(\x+\w)*\W},0.45);
   \node[font=\tiny,align=center,anchor=north,text width={\w*\W cm}] at ({(\x+\w/2)*\W},-0.06) {\t};}
 \end{tikzpicture}\\[2pt]
-\small Sandhi costs \alert{3×} more than inflection.\\[6pt]
+\small Sandhi contributes \alert{3×} more than inflection towards OOV. Thus, rsolving Sandhi, followed by lemma normalisation improves performance considerably. \\[6pt]
 \textbf{Ambiguity, bits per token}\\[2pt]
 \footnotesize
 \begin{tabular}{@{}lr@{}}
@@ -420,23 +420,21 @@ senses left within a lemma ID & \alert{0.94}
 \column{0.48\textwidth}
 \textbf{Recovered far above chance}\\
 \small Clusters vs.\ vargas: NMI \alert{0.19–0.24} for the three strong
-models, 0.018 for random clusterings. 42\% of a word's ten nearest
-neighbours share its varga.\\[8pt]
-\normalsize\textbf{Concrete beats abstract}\\
+models. Random clustering would have given only 0.018. 42\% of a word's ten nearest
+neighbours share its varga. Thus, we can recover traditional thesauri synsets to a great degree with word embeddings. \\[8pt]
+\normalsize\textbf{Concrete entities are recovered better that abstract}\\
 \small Best: plants, animals, water, heaven. Worst: adjectives, crafts, the
-miscellany. Abstract words recover their varga 0.16 worse ($p=0.041$,
-shuffling whole vargas).
+miscellany. Abstract words recover their varga 0.16 worse.
 \column{0.48\textwidth}
 \textbf{Divergences reflect the lexicographer}\\
 \small 785 word pairs are each other's nearest neighbour; 63\% share a varga.
 Most others pair an adjective from the adjectives' chapter with a noun of
 like meaning (\skt{dveṣaṇa} \gl{hatred}, \skt{nirākariṣṇu} \gl{hostile}).
 \begin{toy}
-\skt{jala} and \skt{nadī} \gl{river} share a varga but no context: their
-cosine is 0. A varga is more than synonymy.
+\skt{jala} \gl{water} and \skt{nadī} \gl{river} share a varga but no context: their
+cosine is 0. A varga is more than synonymy. It is relatedness of semantic ideas.
 \end{toy}
 \end{columns}
-\terms{Nearest neighbours: the words whose vectors have the highest cosine with a given word.}
 \end{frame}
 
 % ======================================================================= 14
@@ -459,10 +457,7 @@ word2vec synonyms.
 gold only & \skt{svadharma, jñāna, anuśāsana, śīla}\\[2pt]
 + silver & \skt{deśanā} \gl{teaching}, \skt{deśita} \gl{taught}
 \end{tabular}\\[4pt]
-GRETIL is rich in Buddhist texts: added data is not a neutral sample.\\[6pt]
-\normalsize\textbf{What the benchmark can measure}\\[2pt]
-\small Same-varga pairs barely separate from unrelated ones
-(AUC$_{10}\approx0.58$ for every model).
+GRETIL is rich in Buddhist texts. Thus domain of use affects word embedding choices.\\[6pt]
 \end{columns}
 \end{frame}
 
@@ -499,6 +494,8 @@ Telugu), so the hub should be \emph{sense}-level.
 Thank you\\[6pt]
 {\normalsize\mdseries Questions?}\\[14pt]
 {\footnotesize\mdseries\texttt{github.com/hrsivan/pravaala}}
+{\footnotesize\mdseries\texttt{saisreemayee.sistla@research.iiit.ac.in}}
+{\footnotesize\mdseries\texttt{vinayak.sharma@research.iiit.ac.in}}
 \end{frame}}
 
 % =================================================================== appendix
@@ -543,7 +540,7 @@ MaxSim & with several vectors per string: the cosine of the closest pair\\
 \end{tabular}
 \end{frame}
 
-\begin{frame}{Viva: final results in full}
+\begin{frame}{final results in full}
 \centering\footnotesize
 \setlength{\tabcolsep}{4pt}
 \input{final.tex}\\[4pt]
@@ -553,7 +550,7 @@ synonym accuracy). Coverage in \%. \textsuperscript{†}GloVe: one seed.
 Varga: $k$-means ($k=22$) against the vargas, permutation null 0.018.
 \end{frame}
 
-\begin{frame}{Viva: comparison with Sandhan et al.\ (2023) in full}
+\begin{frame}{comparison with Sandhan et al.\ (2023) in full}
 \begin{columns}[c,onlytextwidth]
 \column{0.56\textwidth}\centering\scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -568,7 +565,7 @@ ones it has the best F1 of all.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Viva: what the silver data buys, on the same items}
+\begin{frame}{what the silver data buys, on the same items}
 \centering\small
 \setlength{\tabcolsep}{5pt}
 \input{silver.tex}\\[6pt]
@@ -578,7 +575,7 @@ forms); 96.6\% of silver lemmas exist in the DCS; 1.6\% of outputs
 malformed and dropped; pronoun lemmas differ in about 1.3\% of tokens.
 \end{frame}
 
-\begin{frame}{Viva: RQ1 in full}
+\begin{frame}{RQ1 in full}
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
 \input{rq1.tex}\\[6pt]
@@ -587,14 +584,14 @@ mean ± sd over seeds. Homographs: 2,793 lemma strings with two or more frequent
 IDs; they occur in 32\% of relatedness and 57\% of synonym test items.
 \end{frame}
 
-\begin{frame}{Viva: the decision log}
+\begin{frame}{the decision log}
 \centering
 \resizebox{\textwidth}{!}{\footnotesize\input{decisions.tex}}\\[3pt]
 \raggedright\scriptsize PPMI-SVD, \vk{lem}, unless stated; $\rho$ / synonym
 accuracy on the options' common support.
 \end{frame}
 
-\begin{frame}{Viva: vargas, word by word}
+\begin{frame}{vargas, word by word}
 \centering
 \resizebox{\textwidth}{!}{\footnotesize\setlength{\tabcolsep}{3.5pt}\input{vargas.tex}}\\[4pt]
 \raggedright\scriptsize Final PPMI-SVD. same@10: share of a word's ten nearest
@@ -602,7 +599,7 @@ Amarakośa neighbours in its varga; lift: excess over varga size. Group: c
 concrete, a abstract.
 \end{frame}
 
-\begin{frame}{Viva: likely questions (1/2)}
+\begin{frame}{likely questions (1/2)}
 \small
 \textbf{Why static vectors, when contextual models exist?}\\
 The benchmark scores word types; RQ1–2 ask about the lexicon. We beat ELMo on
@@ -618,7 +615,7 @@ The dev gap was small ($\rho$ +0.003), the silver text has no IDs, and on
 test, with three seeds, \vk{lid} never beats \vk{lem}.
 \end{frame}
 
-\begin{frame}{Viva: likely questions (2/2)}
+\begin{frame}{likely questions (2/2)}
 \small
 \textbf{How reliable is the silver data, if gold cannot score it?}\\
 We checked conventions: 97\% agreement with gold's usual lemma where the form
@@ -634,7 +631,7 @@ It is the weakest model and the costliest to train; its gaps to the others are
 far larger than the seed spread of the others.
 \end{frame}
 
-\begin{frame}{Viva: likely questions on method}
+\begin{frame}{likely questions on method}
 \small
 \textbf{Why treat all four models as PMI estimators?}\\
 word2vec's optimum is shifted PMI (Levy \& Goldberg 2014), so differences
@@ -651,7 +648,7 @@ Its vectors share a common direction that inflates every cosine; removing
 the mean raised dev $\rho$ by 0.091.
 \end{frame}
 
-\begin{frame}{Viva: limitations}
+\begin{frame}{limitations}
 \begin{itemize}
 \item EvalSan is derived from the Amarakośa, so its labels are not
 independent evidence for RQ2

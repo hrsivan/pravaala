@@ -24,7 +24,14 @@
   ItalicFont=lmmono10-italic.otf]
 \usepackage{booktabs,array,capt-of}
 \usepackage{xurl}
-\usepackage[protrusion=true,expansion=true,stretch=20,shrink=20,step=5]{microtype}
+% Current microtype needs LuaTeX >= 1.16 (\partokencontext). On older engines
+% (e.g. MiKTeX 22.x binaries) it is skipped: the report still compiles, with
+% slightly looser line spacing than the reference PDF.
+\ifdefined\partokencontext
+  \usepackage[protrusion=true,expansion=true,stretch=20,shrink=20,step=5]{microtype}
+\else
+  \sloppy
+\fi
 \usepackage{enumitem}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
@@ -66,9 +73,9 @@ even on homographs. Under EvalSan's own protocol our models now exceed every
 published model, including a contextual one, on three of four tasks; the
 fourth, syntactic categorisation, tests exactly the inflection that
 lemmatisation removes. The space recovers the Amarakośa's chapters far above
-chance, concrete chapters better than abstract ones. Coverage, not technique,
-was the main limit: machine annotation of 10M words of further text raised
-it from 49\% to 60\% and improved most models on the same items.
+chance, concrete chapters better than abstract ones. Coverage was the main
+limit: machine annotation of 10M words of further text raised it from 49\%
+to 60\% and improved most models on the same items.
 
 Code and data are available at\\\url{https://github.com/hrsivan/pravaala}.
 \end{abstract}
@@ -519,9 +526,8 @@ mid-submission, with only 22 data points, could not detect this.
 each other's nearest neighbour, 63\% share a varga. Most of the others pair
 an adjective from the Amarakośa's chapter of adjectives
 (\emph{viśeṣyanighna}) with a noun of similar meaning from a topical chapter,
-such as \emph{dveṣaṇa} ``hatred'' and \emph{nirākariṣṇu} ``hostile'',
-\emph{kovida} ``learned'' and \emph{nipuṇa} ``skilled'', or \emph{veśyā} and
-\emph{kāmuka}. The vector space groups words by meaning across
+such as \emph{dveṣaṇa} ``hatred'' and \emph{nirākariṣṇu} ``hostile'', or
+\emph{kovida} ``learned'' and \emph{nipuṇa} ``skilled''. The vector space groups words by meaning across
 parts of speech, while the lexicographer separated adjectives from nouns.
 Others reflect the lexicon's social filing: vessels and blades sit in the
 merchants' chapter, next to plant names. Some divergences are therefore
@@ -585,11 +591,12 @@ Sanskrit. For a very frequent word such as \emph{dharma}, word2vec's
 neighbours are function words, a known weakness of prediction-based vectors
 for words that occur in every kind of context.
 
-\paragraph{Data, not technique.} Every technique variation we tried on dev,
-from PMI shifts to smoothing to dependency contexts, changed little; more
-text changed a lot, especially for the prediction-based models. Lemmatisation
-fits the same picture: it acts as a substitute for data, and its benefit
-shrinks as data grows. For a low-resource language with a rich morphology,
+\paragraph{Where the gains came from.} The variations of the models we tried
+on dev, from PMI shifts to smoothing to dependency contexts, changed dev
+$\rho$ by at most 0.003; adding the silver text raised
+coverage by 11 points and improved the prediction-based models on the same
+items. Lemmatisation fits the same picture: it pools the occurrences of a
+word's inflected forms, and its benefit shrinks as the corpus grows. For a low-resource language with a rich morphology,
 the most effective investments were annotation (gold or silver), correct
 transliteration and a clean benchmark.
 
@@ -618,11 +625,7 @@ Our results suggest a light, testable form: the Sanskrit lemma space as the
 \emph{hub} of a star-shaped alignment of embedding spaces. A seed dictionary of
 \emph{tatsama} pairs is nearly free, since after transliteration into one
 phonemic alphabet a \emph{tatsama} is close to string-identical to its
-Sanskrit lemma. Each language $\ell$ is aligned to the hub by an orthogonal
-map $W_\ell$, which has a closed form via the SVD
-\citep{schonemann1966generalized,smith2017offline} and preserves each
-language's internal geometry; language $\ell$ then maps to language $m$ by
-$W_\ell W_m^\top$. Daughter languages select different senses of the same
+Sanskrit lemma. Daughter languages select different senses of the same
 word (\emph{śikṣā} is ``education'' in Hindi but ``punishment'' in Telugu), so
 the alignment error of a seed pair should flag such false friends. RQ1 and
 RQ3 qualify the design: lemma IDs did not help, and most ambiguity lies
